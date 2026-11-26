@@ -1,4 +1,6 @@
 import type { Project } from '../../project';
+import {Card} from "../../ui/Card/card";
+import {ProjectStatusBadge} from "../ProjectStatusBadge/project-status-badge";
 
 interface ProjectCardProps {
   project: Project;
@@ -7,12 +9,14 @@ interface ProjectCardProps {
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <article>
-      <h3>{project.name}</h3>
+      <Card>
+        <h3>{project.name}</h3>
 
-      <p>{project.status === 'active' ? 'Активный' : 'Архивный'}</p>
+        <ProjectStatusBadge status={project.status}/>
 
-      <div>{project.description}</div>
-      <div>Задач: {project.tasksCount}</div>
+        <div>{project.description}</div>
+        <div>Задач: {project.tasksCount}</div>
+      </Card>
     </article>
   );
 }

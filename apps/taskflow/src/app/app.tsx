@@ -3,14 +3,19 @@
 
 import {ProjectsPage} from "./ProjectsPage/projects-page";
 import {projects} from "./projects.mock";
+import {PageLayout} from "./ui/PageLayout/page-layout";
+import {Button} from "./ui/Button/button";
 
 export function App() {
   return (
-    <main>
-      <h1>TaskFlow</h1>
-      <h2>Управление проектами</h2>
+    <PageLayout
+      title = 'Tackflow'
+      subtitle = "Управление проектами"
+      actions = {
+        <Button>Создать проект</Button>
+      }>
       <ProjectsPage projects = {projects}/>
-    </main>
+    </PageLayout>
   );
 }
 
