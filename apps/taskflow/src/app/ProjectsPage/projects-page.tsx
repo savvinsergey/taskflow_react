@@ -3,9 +3,11 @@ import {Project} from "../project";
 
 interface ProjectsPageProps {
   projects: Project[];
+  onDelete: (id: Project['id']) => void;
+  onArchive: (id: Project['id']) => void;
 }
 
-export function ProjectsPage({ projects }: ProjectsPageProps) {
+export function ProjectsPage({ projects, onDelete, onArchive }: ProjectsPageProps) {
   const activeProjects = projects.filter(
     (project) => project.status === 'active'
   )
@@ -16,7 +18,11 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
 
       {activeProjects.length > 0 ? (
         activeProjects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectCard key={project.id}
+                       project={project}
+                       onDelete={onDelete}
+                       onArchive={onArchive}
+          />
         ))
       ) : (
         <p>Активных проектов пока нет</p>
