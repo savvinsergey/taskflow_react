@@ -1,5 +1,5 @@
 import type { Project } from '../../project';
-import styles from './project-status-badge.module.css';
+import styles from './project-status-badge.module.scss';
 
 interface ProjectStatusBadgeProps {
   status: Project['status'];

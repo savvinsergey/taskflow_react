@@ -1,0 +1,3 @@
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } }
+.badgeItem_active { color: #19714e; background: #e8f6ef; }
+.badgeItem_archive { color: #667085; background: #eef0f4; }

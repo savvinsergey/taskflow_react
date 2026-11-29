@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import style from './button.module.css';
+import style from './button.module.scss';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 

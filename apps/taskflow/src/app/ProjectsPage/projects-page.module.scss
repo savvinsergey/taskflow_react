@@ -1,0 +1,5 @@
+.page { display: grid; gap: 28px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.summary { color: #65738a; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.empty { padding: 56px 24px; border: 1px dashed #cbd5e4; border-radius: 18px; text-align: center; color: #65738a; background: #ffffff80; }

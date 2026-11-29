@@ -1,0 +1,82 @@
+import styles from './project-form.module.scss';
+import type { Project } from '../../project';
+import {FormEvent, useState} from "react";
+import {Button} from "../../ui/Button/button";
+
+export type ProjectFormValues = Pick<
+  Project,
+  'name' | 'description'
+>;
+
+interface ProjectFormProps {
+  initialValues?: ProjectFormValues;
+  submitLabel: string;
+  onSubmit: (values: ProjectFormValues) => void;
+  onCancel: () => void;
+}
+
+export function ProjectForm({ initialValues, submitLabel, onCancel, onSubmit }: ProjectFormProps) {
+  const [name, setName] = useState<string>(initialValues?.name ?? '');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [description, setDescription] = useState(initialValues?.description ?? '');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const nameValue = name.trim();
+    const descriptionValue = description.trim();
+    if (!nameValue) {
+      setNameError('Введите название проекта');
+      return;
+    }
+
+    onSubmit({ name: nameValue, description: descriptionValue });
+  }
+
+  const handleCancel = () => {
+    setName('');
+    setNameError(null);
+    setDescription('');
+
+    onCancel();
+  }
+
+  return (
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <h2 className={styles.heading}>{initialValues ? 'Редактирование проекта' : 'Новый проект'}</h2>
+      <p className={styles.hint}>Название обязательно. Описание поможет команде понять цель проекта.</p>
+      <div className={styles.field}>
+        <label htmlFor="project-name" className={styles.label}>Название проекта</label>
+        <input
+          id="project-name"
+          className={styles.input}
+          placeholder="Например, обновление сайта"
+          aria-invalid={!!nameError}
+          aria-describedby={nameError ? 'project-name-error' : undefined}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        {
+          nameError && <span className={styles.error} id="project-name-error">{nameError}</span>
+        }
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="project-description" className={styles.label}>Описание</label>
+        <textarea
+          id="project-description"
+          className={`${styles.input} ${styles.textarea}`}
+          placeholder="Что нужно сделать и какой результат ожидается"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </div>
+
+      <div className={styles.actions}>
+      <Button variant="secondary" type="button" onClick={handleCancel}>
+        Отменить
+      </Button>
+      <Button type="submit">{submitLabel}</Button>
+      </div>
+    </form>
+  );
+}
