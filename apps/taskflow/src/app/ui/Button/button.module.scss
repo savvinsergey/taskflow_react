@@ -1,5 +1,5 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background 150ms, border-color 150ms; }
-.btn-primary { color: #fff; background: #375de5; &:hover:not(:disabled) { background: #284bca; } }
-.btn-secondary { color: #34445f; background: #f2f5fa; border-color: #e5eaf2; &:hover:not(:disabled) { background: #e7edf6; } }
-.btn-danger { color: #b33243; background: #fff0f2; &:hover:not(:disabled) { background: #ffe1e6; } }
+.btn-primary { color: var(--on-primary); background: var(--primary-bg); &:hover:not(:disabled) { background: var(--primary-hover); } }
+.btn-secondary { color: var(--label-color); background: var(--secondary-bg); border-color: var(--secondary-border); &:hover:not(:disabled) { background: var(--secondary-hover); } }
+.btn-danger { color: var(--danger-text); background: var(--danger-bg); &:hover:not(:disabled) { background: var(--danger-hover); } }
 .btn:disabled { opacity: .5; cursor: not-allowed; }

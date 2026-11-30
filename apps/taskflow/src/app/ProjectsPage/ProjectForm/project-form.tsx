@@ -1,6 +1,6 @@
 import styles from './project-form.module.scss';
 import type { Project } from '../../project';
-import {FormEvent, useState} from "react";
+import {FormEvent, useEffect, useRef, useState} from "react";
 import {Button} from "../../ui/Button/button";
 
 export type ProjectFormValues = Pick<
@@ -19,6 +19,11 @@ export function ProjectForm({ initialValues, submitLabel, onCancel, onSubmit }: 
   const [name, setName] = useState<string>(initialValues?.name ?? '');
   const [nameError, setNameError] = useState<string | null>(null);
   const [description, setDescription] = useState(initialValues?.description ?? '');
+  const nameRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    nameRef.current?.focus()
+  }, [])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,6 +54,7 @@ export function ProjectForm({ initialValues, submitLabel, onCancel, onSubmit }: 
         <label htmlFor="project-name" className={styles.label}>Название проекта</label>
         <input
           id="project-name"
+          ref={nameRef}
           className={styles.input}
           placeholder="Например, обновление сайта"
           aria-invalid={!!nameError}

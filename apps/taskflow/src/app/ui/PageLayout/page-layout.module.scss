@@ -1,5 +1,5 @@
 .layout { max-width: 1160px; margin: 0 auto; padding: 56px 28px 80px; }
 .header { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 36px; }
 .title { font-size: clamp(28px, 4vw, 38px); letter-spacing: -1.3px; font-weight: 750; }
-.subtitle { margin-top: 6px; color: #65738a; font-size: 16px; }
+.subtitle { margin-top: 6px; color: var(--text-secondary); font-size: 16px; }
 @media (max-width: 600px) { .layout { padding: 28px 16px 48px; } .header { align-items: flex-start; flex-direction: column; margin-bottom: 24px; } }

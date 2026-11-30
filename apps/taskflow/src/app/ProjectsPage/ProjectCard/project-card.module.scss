@@ -1,6 +1,6 @@
 .article { min-width: 0; }
 .header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .title { flex: 1 1 160px; font-size: 19px; line-height: 1.35; letter-spacing: -.35px; overflow-wrap: anywhere; }
-.description { min-height: 48px; color: #65738a; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.count { margin-top: 24px; font-size: 13px; color: #65738a; strong { color: #263752; font-size: 18px; margin-right: 6px; } }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #edf0f5; margin-top: 20px; padding-top: 18px; }
+.description { min-height: 48px; color: var(--text-secondary); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.count { margin-top: 24px; font-size: 13px; color: var(--text-secondary); strong { color: var(--text-strong); font-size: 18px; margin-right: 6px; } }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--divider-color); margin-top: 20px; padding-top: 18px; }

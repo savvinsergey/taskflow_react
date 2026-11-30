@@ -5,17 +5,39 @@ import {ProjectsPage} from "./ProjectsPage/projects-page";
 import {projects as initialProjects } from "./projects.mock";
 import {PageLayout} from "./ui/PageLayout/page-layout";
 import {Project} from "./project";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {ProjectFormValues} from "./ProjectsPage/ProjectForm/project-form";
+import {Button} from "./ui/Button/button";
 
 export type EditorState =
   | { mode: 'create' }
   | { mode: 'edit'; projectId: Project['id'] }
   | null;
 
+type Theme = 'light' | 'dark';
+
 export function App() {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [editor, setEditor] = useState<EditorState>(null);
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return localStorage.getItem('taskflow-theme') === 'dark'
+        ? 'dark'
+        : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+
+    try {
+      localStorage.setItem('taskflow-theme', theme);
+    } catch {
+      console.error('Не удалось сменить тему')
+    }
+  }, [theme])
 
   function handleDeleteProject(id: Project['id']): void {
     setProjects((previous) =>
@@ -73,10 +95,20 @@ export function App() {
     setEditor(null);
   }
 
+  function handleToggleTheme(): void {
+    setTheme((previous) => (previous === 'light' ? 'dark' : 'light'));
+  }
+
   return (
     <PageLayout
-      title = 'TaskFlow'
-      subtitle = "Управление проектами">
+      title="TaskFlow"
+      subtitle="Управление проектами"
+      actions={
+        <Button onClick={handleToggleTheme}>
+          Изменить тему
+        </Button>
+      }
+    >
       <ProjectsPage
         projects = {projects}
         editor={editor}

@@ -5,6 +5,7 @@ import {ProjectForm, ProjectFormValues} from "./ProjectForm/project-form";
 import {EditorState} from "../app";
 import {Button} from "../ui/Button/button";
 import {useState} from "react";
+import {useDebouncedValue} from "../hooks/user-debounced-value";
 
 interface ProjectsPageProps {
   projects: Project[];
@@ -25,6 +26,7 @@ export function ProjectsPage({ projects, editor,
                                onDelete, onArchive, onSave, onCreate, onEdit, onCancel }: ProjectsPageProps) {
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const debouncedSearch = useDebouncedValue(search, 300);
 
   const initialFormValues = editor?.mode === 'edit'
     ? projects.find(({ id }) => id === editor.projectId)
@@ -33,7 +35,7 @@ export function ProjectsPage({ projects, editor,
   const submitLabel = editor?.mode === 'edit'
     ? 'Сохранить' : 'Создать'
 
-  const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = debouncedSearch.trim().toLowerCase();
 
   const activeProjects = projects
     .filter(
