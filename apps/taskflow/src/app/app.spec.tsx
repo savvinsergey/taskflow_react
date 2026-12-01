@@ -1,6 +1,10 @@
-import { render } from '@testing-library/react';
-
+import '@testing-library/jest-dom/vitest';
+import { render, screen, cleanup } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
 import App from './app';
+import userEvent from "@testing-library/user-event";
+
+afterEach(cleanup);
 
 describe('App', () => {
   it('should render successfully', () => {
@@ -8,8 +12,53 @@ describe('App', () => {
     expect(baseElement).toBeTruthy();
   });
 
-  it('should have a greeting as the title', () => {
-    const { getAllByText } = render(<App />);
-    expect(getAllByText(new RegExp('Welcome taskflow', 'gi')).length > 0).toBeTruthy();
+  it('отображает основной заголовок', () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { name: 'TaskFlow', level: 1 })
+    ).toBeInTheDocument();
+  });
+
+  it('показывает только избранный проект', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Только избранные' }),
+    );
+
+    expect(
+      screen.getByText('В избранном пока нет активных проектов')
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Только избранные' }),
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: `Избранное: Mobile application`,
+      })
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: `Избранное: Mobile application`,
+      })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Только избранные' }),
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Mobile application' })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('heading', { name: 'Website redesign' })
+    ).not.toBeInTheDocument();
   });
 });

@@ -4,3 +4,34 @@
 .description { min-height: 48px; color: var(--text-secondary); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .count { margin-top: 24px; font-size: 13px; color: var(--text-secondary); strong { color: var(--text-strong); font-size: 18px; margin-right: 6px; } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--divider-color); margin-top: 20px; padding-top: 18px; }
+
+.favoriteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+
+  &:hover { background: var(--secondary-bg); border-color: var(--border-hover); }
+
+  &[aria-pressed='true'] {
+    color: var(--favorite-color);
+    background: var(--favorite-bg);
+    border-color: var(--favorite-border);
+
+    &:hover { background: var(--favorite-hover); }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+}

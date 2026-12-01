@@ -10,6 +10,7 @@ import {useDebouncedValue} from "../hooks/user-debounced-value";
 interface ProjectsPageProps {
   projects: Project[];
   editor: EditorState;
+  favoriteIds: Project['id'][];
 
   onDelete: (id: Project['id']) => void;
   onArchive: (id: Project['id']) => void;
@@ -17,15 +18,17 @@ interface ProjectsPageProps {
   onSave: (values: ProjectFormValues, id?: Project['id']) => void;
   onCreate: () => void;
   onEdit: (id: Project['id']) => void;
-  onCancel: () => void
+  onCancel: () => void;
+  onToggleFavorite: (id: Project['id']) => void;
 }
 
 type SortOrder = 'asc' | 'desc';
 
-export function ProjectsPage({ projects, editor,
-                               onDelete, onArchive, onSave, onCreate, onEdit, onCancel }: ProjectsPageProps) {
+export function ProjectsPage({ projects, editor, favoriteIds,
+                               onDelete, onArchive, onSave, onCreate, onEdit, onCancel, onToggleFavorite }: ProjectsPageProps) {
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const initialFormValues = editor?.mode === 'edit'
@@ -41,7 +44,12 @@ export function ProjectsPage({ projects, editor,
     .filter(
       (project) => project.status === 'active'
     );
-  const visibleProjects = activeProjects
+
+  const favoriteFilteredProjects = activeProjects.filter(
+    (project) => !onlyFavorites || favoriteIds.includes(project.id)
+  );
+
+  const visibleProjects = favoriteFilteredProjects
     .filter((project) =>
         project.name.toLowerCase().includes(normalizedSearch)
     )
@@ -81,7 +89,7 @@ export function ProjectsPage({ projects, editor,
 
       {
         <p className={styles.summary}>
-          {normalizedSearch
+          {normalizedSearch || onlyFavorites
             ? `Найдено: ${visibleProjects.length}`
             : `Активных проектов: ${activeProjects.length}`}
         </p>
@@ -90,35 +98,47 @@ export function ProjectsPage({ projects, editor,
 
       <div className={styles.filters}>
         <div className={styles.searchField}>
-        <label htmlFor="project-search" className={styles.label}>
-          Поиск проектов
-        </label>
-        <input
-          id="project-search"
-          type="search"
-          placeholder="Найти по названию"
-          className={styles.input}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+          <label htmlFor="project-search" className={styles.label}>
+            Поиск проектов
+          </label>
+          <input
+            id="project-search"
+            type="search"
+            placeholder="Найти по названию"
+            className={styles.input}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
         <div className={styles.sortField}>
-        <label htmlFor="project-sort" className={styles.label}>Сортировка</label>
-        <select
-          id="project-sort"
-          className={styles.select}
-          value={sortOrder}
-          onChange={(event) => {
-            const value = event.target.value;
+          <label htmlFor="project-sort" className={styles.label}>Сортировка</label>
+          <select
+            id="project-sort"
+            className={styles.select}
+            value={sortOrder}
+            onChange={(event) => {
+              const value = event.target.value;
 
-            if (value === 'asc' || value === 'desc') {
-              setSortOrder(value);
-            }
-          }}
-        >
-          <option value="asc">По возрастанию</option>
-          <option value="desc">По убыванию</option>
-        </select>
+              if (value === 'asc' || value === 'desc') {
+                setSortOrder(value);
+              }
+            }}
+          >
+            <option value="asc">По возрастанию</option>
+            <option value="desc">По убыванию</option>
+          </select>
+        </div>
+        <div className={styles.favoritesRow}>
+          <label htmlFor="only-favorites" className={styles.checkboxLabel}>
+            <input
+              id="only-favorites"
+              className={styles.checkbox}
+              type="checkbox"
+              checked={onlyFavorites}
+              onChange={(event) => setOnlyFavorites(event.target.checked)}
+            />
+            <span>Только избранные</span>
+          </label>
         </div>
       </div>
 
@@ -126,6 +146,8 @@ export function ProjectsPage({ projects, editor,
         <div className={styles.grid}>{visibleProjects.map((project) => (
           <ProjectCard key={project.id}
                        project={project}
+                       isFavorite={favoriteIds.includes(project.id)}
+                       onToggleFavorite={onToggleFavorite}
                        onDelete={onDelete}
                        onArchive={onArchive}
                        onEdit={onEdit}
@@ -134,8 +156,10 @@ export function ProjectsPage({ projects, editor,
       ) : (
         <p className={styles.empty}>
           {activeProjects.length === 0
-            ? 'Активных проектов пока нет. Создайте первый проект, чтобы начать.'
-            : 'По вашему запросу ничего не найдено'}
+            ? 'Активных проектов пока нет'
+            : onlyFavorites && favoriteFilteredProjects.length === 0
+              ? 'В избранном пока нет активных проектов'
+              : 'По вашему запросу ничего не найдено'}
         </p>
       )}
 

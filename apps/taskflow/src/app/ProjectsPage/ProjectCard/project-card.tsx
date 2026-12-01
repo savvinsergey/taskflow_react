@@ -6,18 +6,32 @@ import {Button} from "../../ui/Button/button";
 
 interface ProjectCardProps {
   project: Project;
+  isFavorite: boolean;
+  onToggleFavorite: (id: Project['id']) => void;
   onDelete: (id: Project['id']) => void;
   onArchive: (id: Project['id']) => void;
   onEdit: (id: Project['id']) => void;
 }
 
-export function ProjectCard({ project, onDelete, onArchive, onEdit }: ProjectCardProps) {
+export function ProjectCard({ project, onDelete, onArchive, onEdit, isFavorite, onToggleFavorite }: ProjectCardProps) {
   return (
     <article className={styles.article}>
       <Card>
         <div className={styles.header}>
           <h3 className={styles.title}>{project.name}</h3>
           <ProjectStatusBadge status={project.status} />
+          <button
+            type="button"
+            className={styles.favoriteButton}
+            title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
+            aria-label={`Избранное: ${project.name}`}
+            aria-pressed={isFavorite}
+            onClick={() => onToggleFavorite(project.id)}
+          >
+            <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m12 3 2.78 5.63L21 9.54l-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.91L12 3Z" />
+            </svg>
+          </button>
         </div>
         <p className={styles.description}>{project.description || 'Описание пока не добавлено'}</p>
         <p className={styles.count}><strong>{project.tasksCount}</strong> задач</p>

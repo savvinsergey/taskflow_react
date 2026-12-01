@@ -18,6 +18,7 @@ type Theme = 'light' | 'dark';
 
 export function App() {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [favoriteIds, setFavoriteIds] = useState<Project['id'][]>([]);
   const [editor, setEditor] = useState<EditorState>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     try {
@@ -42,6 +43,10 @@ export function App() {
   function handleDeleteProject(id: Project['id']): void {
     setProjects((previous) =>
       previous.filter((project) => project.id !== id)
+    );
+
+    setFavoriteIds((previous) =>
+      previous.filter((projectId) => projectId !== id)
     );
   }
 
@@ -99,6 +104,14 @@ export function App() {
     setTheme((previous) => (previous === 'light' ? 'dark' : 'light'));
   }
 
+  function handleToggleFavorite(id: Project['id']): void {
+    setFavoriteIds((previous) =>
+      previous.includes(id)
+        ? previous.filter((projectId) => projectId !== id)
+        : [...previous, id]
+    );
+  }
+
   return (
     <PageLayout
       title="TaskFlow"
@@ -111,13 +124,15 @@ export function App() {
     >
       <ProjectsPage
         projects = {projects}
-        editor={editor}
-        onCreate={handleCreateProject}
-        onEdit={handleEditProject}
-        onSave={handleSaveProject}
-        onCancel={handleCancelProject}
+        editor= {editor}
+        favoriteIds={favoriteIds}
+        onCreate= {handleCreateProject}
+        onEdit= {handleEditProject}
+        onSave= {handleSaveProject}
+        onCancel= {handleCancelProject}
         onDelete = {handleDeleteProject}
         onArchive = {handleArchiveProject}
+        onToggleFavorite = {handleToggleFavorite}
       />
     </PageLayout>
   );
