@@ -3,17 +3,27 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import App from './app';
 import userEvent from "@testing-library/user-event";
+import {makeStore} from "./store/store";
+import {Provider} from "react-redux";
 
 afterEach(cleanup);
 
 describe('App', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<App />);
+    const { baseElement } = render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
     expect(baseElement).toBeTruthy();
   });
 
   it('отображает основной заголовок', () => {
-    render(<App />);
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
 
     expect(
       screen.getByRole('heading', { name: 'TaskFlow', level: 1 })
@@ -23,7 +33,11 @@ describe('App', () => {
   it('показывает только избранный проект', async () => {
     const user = userEvent.setup();
 
-    render(<App />);
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
 
     await user.click(
       screen.getByRole('checkbox', { name: 'Только избранные' }),

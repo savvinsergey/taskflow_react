@@ -8,27 +8,21 @@ import {Project} from "./project";
 import {useEffect, useState} from "react";
 import {ProjectFormValues} from "./ProjectsPage/ProjectForm/project-form";
 import {Button} from "./ui/Button/button";
+import {useAppDispatch, useAppSelector} from "./store/hooks";
+import {themeToggled} from "./store/settings-slice";
 
 export type EditorState =
   | { mode: 'create' }
   | { mode: 'edit'; projectId: Project['id'] }
   | null;
 
-type Theme = 'light' | 'dark';
-
 export function App() {
+  const theme = useAppSelector((state) => state.settings.theme);
+  const dispatch = useAppDispatch();
+
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [favoriteIds, setFavoriteIds] = useState<Project['id'][]>([]);
   const [editor, setEditor] = useState<EditorState>(null);
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem('taskflow-theme') === 'dark'
-        ? 'dark'
-        : 'light';
-    } catch {
-      return 'light';
-    }
-  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -101,7 +95,7 @@ export function App() {
   }
 
   function handleToggleTheme(): void {
-    setTheme((previous) => (previous === 'light' ? 'dark' : 'light'));
+    dispatch(themeToggled());
   }
 
   function handleToggleFavorite(id: Project['id']): void {
