@@ -1,5 +1,3 @@
-// Uncomment this line to use CSS modules
-// import styles from './app.module.scss';
 
 import {ProjectsPage} from "./ProjectsPage/projects-page";
 import {projects as initialProjects } from "./projects.mock";

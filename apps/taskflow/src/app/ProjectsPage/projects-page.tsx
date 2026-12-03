@@ -1,4 +1,4 @@
-import styles from './projects-page.module.scss';
+import './projects-page.css';
 import {ProjectCard} from "./ProjectCard/project-card";
 import {Project} from "../project";
 import {ProjectForm, ProjectFormValues} from "./ProjectForm/project-form";
@@ -102,7 +102,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
   }
 
   return (
-    <div className={styles.page}>
+    <div className="projects-page">
       {
         editor !== null
         && <ProjectForm
@@ -119,7 +119,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
             onCancel={onCancel}/>
       }
 
-      <div className={styles.toolbar}>
+      <div className="projects-page__toolbar">
       {
         editor === null &&
         <Button type="button" variant="primary"
@@ -129,7 +129,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
       }
 
       {
-        <p className={styles.summary}>
+        <p className="projects-page__summary">
           {normalizedSearch || onlyFavorites
             ? `Найдено: ${visibleProjects.length}`
             : `Активных проектов: ${activeProjects.length}`}
@@ -137,25 +137,25 @@ export function ProjectsPage({ projects, editor, favoriteIds,
       }
       </div>
 
-      <div className={styles.filters}>
-        <div className={styles.searchField}>
-          <label htmlFor="project-search" className={styles.label}>
+      <div className="projects-page__filters">
+        <div className="projects-page__search-field">
+          <label htmlFor="project-search" className="projects-page__label">
             Поиск проектов
           </label>
           <input
             id="project-search"
             type="search"
             placeholder="Найти по названию"
-            className={styles.input}
+            className="projects-page__input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className={styles.sortField}>
-          <label htmlFor="project-sort" className={styles.label}>Сортировка</label>
+        <div className="projects-page__sort-field">
+          <label htmlFor="project-sort" className="projects-page__label">Сортировка</label>
           <select
             id="project-sort"
-            className={styles.select}
+            className="projects-page__select"
             value={sortOrder}
             onChange={(event) => {
               const value = event.target.value;
@@ -169,11 +169,11 @@ export function ProjectsPage({ projects, editor, favoriteIds,
             <option value="desc">По убыванию</option>
           </select>
         </div>
-        <div className={styles.favoritesRow}>
-          <label htmlFor="only-favorites" className={styles.checkboxLabel}>
+        <div className="projects-page__favorites-row">
+          <label htmlFor="only-favorites" className="projects-page__checkbox-label">
             <input
               id="only-favorites"
-              className={styles.checkbox}
+              className="projects-page__checkbox"
               type="checkbox"
               checked={onlyFavorites}
               onChange={(event) => setOnlyFavorites(event.target.checked)}
@@ -183,9 +183,9 @@ export function ProjectsPage({ projects, editor, favoriteIds,
         </div>
       </div>
 
-      <div className={styles.selection} role="group" aria-label="Массовые действия">
-        <div className={styles.selectionControls}>
-          <span className={styles.selectionCount} aria-live="polite">Выбрано: {selectedCount}</span>
+      <div className="projects-page__selection" role="group" aria-label="Массовые действия">
+        <div className="projects-page__selection-controls">
+          <span className="projects-page__selection-count" aria-live="polite">Выбрано: {selectedCount}</span>
           <Button variant="secondary"
                   disabled={visibleProjects.length === 0}
                   onClick={handleSelectAll}>
@@ -198,7 +198,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
             </Button>
           )}
         </div>
-        <div className={styles.selectionActions}>
+        <div className="projects-page__selection-actions">
           <Button variant="primary"
                   aria-label="Архивировать выбранные"
                   disabled={selectedCount === 0}
@@ -209,7 +209,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
       </div>
 
       {visibleProjects.length > 0 ? (
-        <div className={styles.grid}>{visibleProjects.map((project) => (
+        <div className="projects-page__grid">{visibleProjects.map((project) => (
           <ProjectCard key={project.id}
                        project={project}
                        isSelected={selectedIdsSet.has(project.id)}
@@ -222,7 +222,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
           />
         ))}</div>
       ) : (
-        <p className={styles.empty}>
+        <p className="projects-page__empty">
           {activeProjects.length === 0
             ? 'Активных проектов пока нет'
             : onlyFavorites && favoriteFilteredProjects.length === 0

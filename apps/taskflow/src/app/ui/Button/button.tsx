@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import style from './button.module.scss';
+import './button.css';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -13,10 +13,10 @@ export function Button(
     className = '',
     ...props
   }: ButtonProps) {
-  const variantClassName = style[`btn-${variant}`];
+  const variantClassName = `button--${variant}`;
 
   return <button
-    className={`${style.btn} ${variantClassName} ${className}`}
+    className={`button ${variantClassName} ${className}`}
     type={type}
     {...props}
   />;

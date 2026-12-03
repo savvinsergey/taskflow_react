@@ -1,0 +1,59 @@
+@reference "../../../styles.css";
+@layer components {
+  .project-form {
+    @apply bg-[var(--surface-bg)] p-7 border border-[var(--border-color)] rounded-[18px] shadow-[0_8px_28px_var(--form-shadow)];
+  }
+
+  .project-form__heading {
+    @apply mb-1.5 text-[22px] tracking-[-0.5px];
+  }
+
+  .project-form__hint {
+    @apply text-sm text-[var(--text-secondary)] mb-6;
+  }
+
+  .project-form__field {
+    @apply grid gap-2 mb-5;
+  }
+
+  .project-form__label {
+    @apply font-semibold text-sm;
+  }
+
+  .project-form__input {
+    @apply w-full text-[var(--text-primary)] py-3 px-3.5 border border-[var(--input-border)] rounded-[10px] bg-[var(--input-bg)] [transition:border-color_150ms];
+  }
+
+  .project-form__input::placeholder {
+    @apply text-[var(--placeholder-color)];
+  }
+
+  .project-form__input:focus {
+    @apply border-[var(--focus-color)];
+  }
+
+  .project-form__input[aria-invalid=true] {
+    @apply border-[var(--error-border)];
+  }
+
+  .project-form__textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  .project-form__error {
+    @apply text-[var(--danger-text)] text-[13px];
+  }
+
+  .project-form__actions {
+    @apply flex justify-end flex-wrap gap-2.5 mt-6;
+  }
+
+  @media (max-width: 600px) {
+    .project-form {
+      @apply p-5;
+    }
+
+  }
+
+}
+

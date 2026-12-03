@@ -55,16 +55,19 @@
     "@nx/react": {
       "application": {
         "babel": true,
-        "style": "scss",
+        "style": "css",
         "linter": "eslint",
-        "bundler": "vite"
+        "bundler": "vite",
+        "globalCss": true
       },
       "component": {
-        "style": "scss"
+        "style": "css",
+        "globalCss": true
       },
       "library": {
-        "style": "scss",
-        "linter": "eslint"
+        "style": "css",
+        "linter": "eslint",
+        "globalCss": true
       }
     }
   }

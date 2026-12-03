@@ -1,4 +1,4 @@
-import styles from './project-card.module.scss';
+import './project-card.css';
 import type { Project } from '../../project';
 import {Card} from "../../ui/Card/card";
 import {ProjectStatusBadge} from "../ProjectStatusBadge/project-status-badge";
@@ -18,14 +18,14 @@ interface ProjectCardProps {
 export function ProjectCard({ project, isFavorite, isSelected,
                               onDelete, onArchive, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) {
   return (
-    <article className={styles.article} data-selected={isSelected}>
+    <article className={`project-card${isSelected ? ' project-card--selected' : ''}`} >
       <Card>
-        <div className={styles.header}>
-          <h3 className={styles.title}>{project.name}</h3>
+        <div className="project-card__header">
+          <h3 className="project-card__title">{project.name}</h3>
           <ProjectStatusBadge status={project.status} />
           <button
             type="button"
-            className={styles.favoriteButton}
+            className={`project-card__favorite-button${isFavorite ? ' project-card__favorite-button--active' : ''}`}
             title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
             aria-label={`Избранное: ${project.name}`}
             aria-pressed={isFavorite}
@@ -36,16 +36,16 @@ export function ProjectCard({ project, isFavorite, isSelected,
             </svg>
           </button>
         </div>
-        <p className={styles.description}>{project.description || 'Описание пока не добавлено'}</p>
-        <p className={styles.count}><strong>{project.tasksCount}</strong> задач</p>
-        <div className={styles.actions}>
+        <p className="project-card__description">{project.description || 'Описание пока не добавлено'}</p>
+        <p className="project-card__count"><strong>{project.tasksCount}</strong> задач</p>
+        <div className="project-card__actions">
           <Button variant="primary" onClick={() => onEdit(project.id)}>Редактировать</Button>
           <Button variant="secondary" onClick={() => onArchive(project.id)}>Архивировать</Button>
           <Button variant="danger" onClick={() => onDelete(project.id)}>Удалить</Button>
         </div>
-        <label className={styles.selectionLabel}>
+        <label className="project-card__selection-label">
           <input
-            className={styles.selectionCheckbox}
+            className="project-card__selection-checkbox"
             type="checkbox"
             aria-label={`Выбрать проект: ${project.name}`}
             checked={isSelected}
