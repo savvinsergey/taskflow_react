@@ -4,6 +4,7 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .empty { padding: 56px 24px; border: 1px dashed var(--empty-border); border-radius: 18px; text-align: center; color: var(--text-secondary); background: var(--empty-bg); }
 
+.selection,
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
@@ -96,4 +97,46 @@
     outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
   }
+}
+
+.selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface-bg);
+}
+
+.selectionCount {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: var(--secondary-bg);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.selectionControls,
+.selectionActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selectionControls { flex: 1 1 auto; min-width: 0; }
+.selectionActions { margin-left: auto; }
+
+@media (max-width: 600px) {
+  .selection { padding: 16px; align-items: flex-start; }
+  .selectionControls,
+  .selectionActions { width: 100%; }
+  .selectionControls > button,
+  .selectionActions > button { flex: 1 1 100%; }
 }

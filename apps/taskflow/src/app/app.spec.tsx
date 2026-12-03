@@ -75,4 +75,74 @@ describe('App', () => {
       screen.queryByRole('heading', { name: 'Website redesign' })
     ).not.toBeInTheDocument();
   });
+
+  it('обновляет счётчик при выборе и снятии выбора проектов', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Mobile application',
+      })
+    )
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    )
+
+    expect(screen.getByText('Выбрано: 2')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    )
+
+    expect(screen.getByText('Выбрано: 1')).toBeInTheDocument();
+  });
+
+  it('массово архивирует проекты', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    );
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Архивировать выбранные',
+      })
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Mobile application' })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('heading', { name: 'Website redesign' })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.getByText('Выбрано: 0')
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', { name: 'Архивировать выбранные' })
+    ).toBeDisabled();
+  });
 });

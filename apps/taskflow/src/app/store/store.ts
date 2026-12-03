@@ -1,10 +1,15 @@
 import {configureStore, EnhancedStore} from '@reduxjs/toolkit';
 import {settingsReducer, SettingsState} from './settings-slice';
+import {projectSelectionReducer, ProjectSelectionState} from "./project-selection-slice";
 
-export function makeStore():  EnhancedStore<{settings: SettingsState}> {
+export function makeStore():  EnhancedStore<{
+  settings: SettingsState,
+  projectSelection: ProjectSelectionState
+}> {
   return configureStore({
     reducer: {
       settings: settingsReducer,
+      projectSelection: projectSelectionReducer
     },
   });
 }

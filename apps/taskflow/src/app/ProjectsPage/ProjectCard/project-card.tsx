@@ -7,15 +7,18 @@ import {Button} from "../../ui/Button/button";
 interface ProjectCardProps {
   project: Project;
   isFavorite: boolean;
+  isSelected: boolean;
+  onToggleSelection: (id: Project['id']) => void;
   onToggleFavorite: (id: Project['id']) => void;
   onDelete: (id: Project['id']) => void;
   onArchive: (id: Project['id']) => void;
   onEdit: (id: Project['id']) => void;
 }
 
-export function ProjectCard({ project, onDelete, onArchive, onEdit, isFavorite, onToggleFavorite }: ProjectCardProps) {
+export function ProjectCard({ project, isFavorite, isSelected,
+                              onDelete, onArchive, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) {
   return (
-    <article className={styles.article}>
+    <article className={styles.article} data-selected={isSelected}>
       <Card>
         <div className={styles.header}>
           <h3 className={styles.title}>{project.name}</h3>
@@ -40,6 +43,16 @@ export function ProjectCard({ project, onDelete, onArchive, onEdit, isFavorite, 
           <Button variant="secondary" onClick={() => onArchive(project.id)}>Архивировать</Button>
           <Button variant="danger" onClick={() => onDelete(project.id)}>Удалить</Button>
         </div>
+        <label className={styles.selectionLabel}>
+          <input
+            className={styles.selectionCheckbox}
+            type="checkbox"
+            aria-label={`Выбрать проект: ${project.name}`}
+            checked={isSelected}
+            onChange={() => onToggleSelection(project.id)}
+          />
+          <span>{isSelected ? 'Проект выбран' : 'Выбрать проект'}</span>
+        </label>
       </Card>
     </article>
   );

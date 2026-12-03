@@ -10,6 +10,7 @@ import {ProjectFormValues} from "./ProjectsPage/ProjectForm/project-form";
 import {Button} from "./ui/Button/button";
 import {useAppDispatch, useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
+import {projectSelectionCleared, visibleProjectsDeselected} from "./store/project-selection-slice";
 
 export type EditorState =
   | { mode: 'create' }
@@ -42,6 +43,8 @@ export function App() {
     setFavoriteIds((previous) =>
       previous.filter((projectId) => projectId !== id)
     );
+
+    dispatch(visibleProjectsDeselected([id]));
   }
 
   function handleArchiveProject(id: Project['id']): void {
@@ -52,6 +55,7 @@ export function App() {
           : project
       )
     );
+    dispatch(visibleProjectsDeselected([id]));
   }
 
   function handleSaveProject(values: ProjectFormValues, projectId?: Project['id']): void {
@@ -98,6 +102,17 @@ export function App() {
     dispatch(themeToggled());
   }
 
+  function handleArchiveAllSelectedProjects(ids: Project['id'][]) {
+    setProjects((previous) =>
+      previous.map((project) =>
+        ids.includes(project.id)
+          ? { ...project, status: 'archived' }
+          : project
+      )
+    );
+    dispatch(projectSelectionCleared());
+  }
+
   function handleToggleFavorite(id: Project['id']): void {
     setFavoriteIds((previous) =>
       previous.includes(id)
@@ -127,6 +142,7 @@ export function App() {
         onDelete = {handleDeleteProject}
         onArchive = {handleArchiveProject}
         onToggleFavorite = {handleToggleFavorite}
+        onArchiveAllSelected = {handleArchiveAllSelectedProjects}
       />
     </PageLayout>
   );
