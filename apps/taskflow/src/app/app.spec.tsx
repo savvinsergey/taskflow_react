@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, cleanup } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { expect, it } from 'vitest';
 import App from './app';
 import userEvent from "@testing-library/user-event";
 import {makeStore} from "./store/store";
 import {Provider} from "react-redux";
-
-afterEach(cleanup);
+import {server} from "../mocks/server";
+import {http, HttpResponse} from "msw/http";
 
 describe('App', () => {
   it('should render successfully', () => {
@@ -38,6 +38,10 @@ describe('App', () => {
         <App />
       </Provider>
     );
+
+    await screen.findByRole('heading', {
+      name: 'Mobile application',
+    });
 
     await user.click(
       screen.getByRole('checkbox', { name: 'Только избранные' }),
@@ -85,6 +89,10 @@ describe('App', () => {
       </Provider>
     );
 
+    await screen.findByRole('heading', {
+      name: 'Mobile application',
+    });
+
     await user.click(
       screen.getByRole('checkbox', {
         name: 'Выбрать проект: Mobile application',
@@ -117,6 +125,10 @@ describe('App', () => {
       </Provider>
     );
 
+    await screen.findByRole('heading', {
+      name: 'Mobile application',
+    });
+
     await user.click(
       screen.getByRole('checkbox', {
         name: 'Выбрать проект: Website redesign',
@@ -144,5 +156,28 @@ describe('App', () => {
     expect(
       screen.getByRole('button', { name: 'Архивировать выбранные' })
     ).toBeDisabled();
+  });
+
+  it('ошибка при загрузке списка проектов', async () => {
+    server.use(
+      http.get('/api/projects', () =>
+        HttpResponse.json(
+          { message: 'Сервис недоступен' },
+          { status: 500 }
+        )
+      )
+    );
+
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', { name: 'Повторить' })
+    ).toBeEnabled();
   });
 });

@@ -55,6 +55,7 @@
     "eslint-plugin-react-hooks": "5.0.0",
     "jiti": "2.4.2",
     "jsdom": "^27.1.0",
+    "msw": "^3.0.8",
     "nx": "24.0.7",
     "tailwindcss": "^4.3.5",
     "tslib": "^2.3.0",
@@ -68,5 +69,10 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-redux": "^9.3.1"
+  },
+  "msw": {
+    "workerDirectory": [
+      "apps/taskflow/public"
+    ]
   }
 }

@@ -1,10 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ProjectForm } from './project-form';
-
-afterEach(cleanup);
 
 describe('ProjectForm', () => {
   it('не отправляет форму с названием из пробелов', async () => {

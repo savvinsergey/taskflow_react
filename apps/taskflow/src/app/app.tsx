@@ -1,6 +1,6 @@
+import './app.css';
 
 import {ProjectsPage} from "./ProjectsPage/projects-page";
-import {projects as initialProjects } from "./projects.mock";
 import {PageLayout} from "./ui/PageLayout/page-layout";
 import {Project} from "./project";
 import {useEffect, useState} from "react";
@@ -9,6 +9,7 @@ import {Button} from "./ui/Button/button";
 import {useAppDispatch, useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
 import {projectSelectionCleared, visibleProjectsDeselected} from "./store/project-selection-slice";
+import {getProjects, LoadingStatus} from "./api/projects-api";
 
 export type EditorState =
   | { mode: 'create' }
@@ -19,9 +20,12 @@ export function App() {
   const theme = useAppSelector((state) => state.settings.theme);
   const dispatch = useAppDispatch();
 
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [status, setStatus] = useState<LoadingStatus>('idle');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Project['id'][]>([]);
   const [editor, setEditor] = useState<EditorState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -31,7 +35,36 @@ export function App() {
     } catch {
       console.error('Не удалось сменить тему')
     }
-  }, [theme])
+  }, [theme]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const load = async () => {
+      setStatus('loading');
+      setLoadError(null);
+
+      try {
+        const projects = await getProjects(controller.signal);
+
+        if (controller.signal.aborted) return;
+
+        setStatus('success');
+        setProjects(projects);
+      } catch(error: unknown) {
+        if (controller.signal.aborted) return;
+
+        setStatus('error');
+        setLoadError( error instanceof Error
+          ? error.message
+          : 'Не удалось загрузить проекты');
+      }
+    }
+
+    void load();
+
+    return () => controller.abort();
+  }, [reloadKey])
 
   function handleDeleteProject(id: Project['id']): void {
     setProjects((previous) =>
@@ -129,19 +162,45 @@ export function App() {
         </Button>
       }
     >
-      <ProjectsPage
-        projects = {projects}
-        editor= {editor}
-        favoriteIds={favoriteIds}
-        onCreate= {handleCreateProject}
-        onEdit= {handleEditProject}
-        onSave= {handleSaveProject}
-        onCancel= {handleCancelProject}
-        onDelete = {handleDeleteProject}
-        onArchive = {handleArchiveProject}
-        onToggleFavorite = {handleToggleFavorite}
-        onArchiveAllSelected = {handleArchiveAllSelectedProjects}
-      />
+      {(status === 'idle' || status === 'loading') && (
+        <section className="request-state" role="status" aria-live="polite">
+          <span className="request-state__spinner" aria-hidden="true" />
+          <h2 className="request-state__title">Загружаем проекты…</h2>
+          <p className="request-state__description">Подготавливаем ваше рабочее пространство.</p>
+        </section>
+      )}
+      {status === 'error' && (
+        <section className="request-state request-state--error" role="alert">
+          <span className="request-state__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6m0 4h.01" />
+            </svg>
+          </span>
+          <h2 className="request-state__title">Не удалось загрузить проекты</h2>
+          <p className="request-state__description">{loadError}</p>
+          <div className="request-state__actions">
+            <Button onClick={() => setReloadKey((previous) => previous + 1)}>
+              Повторить
+            </Button>
+          </div>
+        </section>
+      )}
+      { status === 'success' &&
+        <ProjectsPage
+          projects = {projects}
+          editor= {editor}
+          favoriteIds={favoriteIds}
+          onCreate= {handleCreateProject}
+          onEdit= {handleEditProject}
+          onSave= {handleSaveProject}
+          onCancel= {handleCancelProject}
+          onDelete = {handleDeleteProject}
+          onArchive = {handleArchiveProject}
+          onToggleFavorite = {handleToggleFavorite}
+          onArchiveAllSelected = {handleArchiveAllSelectedProjects}
+        />
+      }
     </PageLayout>
   );
 }

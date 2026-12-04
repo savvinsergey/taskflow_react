@@ -19,10 +19,24 @@ try {
   console.warn('Не удалось инициализировать сохраненную тему')
 }
 
-root.render(
-  <StrictMode>
-    <Provider store={store}>
-      <App/>
-    </Provider>
-  </StrictMode>
-);
+async function bootstrap(): Promise<void> {
+  if (import.meta.env.DEV) {
+    const { worker } = await import('./mocks/browser');
+
+    await worker.start({
+      onUnhandledRequest: 'bypass',
+    });
+  }
+
+  root.render(
+    <StrictMode>
+      <Provider store={store}>
+        <App />
+      </Provider>
+    </StrictMode>
+  );
+}
+
+void bootstrap().catch((error) => {
+  console.error('Не удалось запустить приложение', error);
+});
