@@ -7,6 +7,8 @@ import {makeStore} from "./store/store";
 import {Provider} from "react-redux";
 import {server} from "../mocks/server";
 import {http, HttpResponse} from "msw/http";
+import {projects} from "./projects.mock";
+import {ProjectsQueryPreview} from "./ProjectsQueryPreview/projects-query-preview";
 
 describe('App', () => {
   it('should render successfully', () => {
@@ -179,5 +181,62 @@ describe('App', () => {
     expect(
       screen.getByRole('button', { name: 'Повторить' })
     ).toBeEnabled();
+  });
+
+  it('успешная загрузка', async () => {
+    server.use(
+      http.get('/api/projects',() =>
+        HttpResponse.json(projects)
+      )
+    );
+
+    render(
+      <Provider store={makeStore()}>
+        <ProjectsQueryPreview />
+      </Provider>
+    );
+
+    expect(
+      await screen.findByText('Mobile application')
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByText('Website redesign')
+    ).toBeInTheDocument();
+  });
+
+  it('ошибка с повтором', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get('/api/projects', () =>
+        HttpResponse.json(
+          { message: 'Сервис недоступен' },
+          { status: 500 }
+        )
+      )
+    );
+
+    render(
+      <Provider store={makeStore()}>
+        <ProjectsQueryPreview />
+      </Provider>
+    );
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    server.use(
+      http.get('/api/projects', () => HttpResponse.json(projects))
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'Повторить' })
+    );
+
+    expect(
+      await screen.findByText('Mobile application')
+    ).toBeInTheDocument();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
