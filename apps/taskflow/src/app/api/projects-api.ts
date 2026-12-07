@@ -1,7 +1,4 @@
 import {Project} from "../project";
-import {expect} from "vitest";
-import {screen} from "@testing-library/react";
-import {HttpResponse} from "msw/http";
 
 export type LoadingStatus = 'idle' | 'loading' | 'success' | 'error';
 

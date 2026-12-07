@@ -9,7 +9,13 @@ import {Button} from "./ui/Button/button";
 import {useAppDispatch, useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
 import {projectSelectionCleared, visibleProjectsDeselected} from "./store/project-selection-slice";
-import {getProjects, LoadingStatus} from "./api/projects-api";
+import {
+  useArchiveProjectsMutation,
+  useCreateProjectMutation,
+  useDeleteProjectMutation,
+  useGetProjectsQuery,
+  useUpdateProjectMutation
+} from "./api/projects-api-slice";
 
 export type EditorState =
   | { mode: 'create' }
@@ -19,13 +25,41 @@ export type EditorState =
 export function App() {
   const theme = useAppSelector((state) => state.settings.theme);
   const dispatch = useAppDispatch();
+  const {
+    currentData,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetProjectsQuery({ search: '' });
 
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [status, setStatus] = useState<LoadingStatus>('idle');
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [createProject, { isLoading: isCreating }] =
+    useCreateProjectMutation();
+
+  const [updateProject, { isLoading: isUpdating }] =
+    useUpdateProjectMutation();
+
+  const [deleteProject, deleteState] =
+    useDeleteProjectMutation();
+
+  const [archiveProjects, archiveState] =
+    useArchiveProjectsMutation();
+
+  const deletingId = deleteState.isLoading
+    ? deleteState.originalArgs
+    : undefined;
+
+  const archivingIds = archiveState.isLoading
+    ? archiveState.originalArgs ?? []
+    : [];
+
+  const projects = currentData ?? [];
+  const hasData = currentData !== undefined;
+
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Project['id'][]>([]);
   const [editor, setEditor] = useState<EditorState>(null);
-  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -37,88 +71,60 @@ export function App() {
     }
   }, [theme]);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  async function handleDeleteProject(id: Project['id']): Promise<void> {
+    setActionError(null);
 
-    const load = async () => {
-      setStatus('loading');
-      setLoadError(null);
+    try {
+      await deleteProject(id).unwrap();
 
-      try {
-        const projects = await getProjects(controller.signal);
-
-        if (controller.signal.aborted) return;
-
-        setStatus('success');
-        setProjects(projects);
-      } catch(error: unknown) {
-        if (controller.signal.aborted) return;
-
-        setStatus('error');
-        setLoadError( error instanceof Error
-          ? error.message
-          : 'Не удалось загрузить проекты');
-      }
-    }
-
-    void load();
-
-    return () => controller.abort();
-  }, [reloadKey])
-
-  function handleDeleteProject(id: Project['id']): void {
-    setProjects((previous) =>
-      previous.filter((project) => project.id !== id)
-    );
-
-    setFavoriteIds((previous) =>
-      previous.filter((projectId) => projectId !== id)
-    );
-
-    dispatch(visibleProjectsDeselected([id]));
-  }
-
-  function handleArchiveProject(id: Project['id']): void {
-    setProjects((previous) =>
-      previous.map((project) =>
-        project.id === id
-          ? { ...project, status: 'archived' }
-          : project
-      )
-    );
-    dispatch(visibleProjectsDeselected([id]));
-  }
-
-  function handleSaveProject(values: ProjectFormValues, projectId?: Project['id']): void {
-    if (projectId !== undefined) {
-      setProjects((previous) =>
-        previous.map((project) =>
-          project.id === projectId
-            ? { ...project, ...values }
-            : project
-        )
+      setFavoriteIds((previous) =>
+        previous.filter((projectId) => projectId !== id)
       );
-    } else {
-      const newProject: Project = {
-        ...values,
-        id: crypto.randomUUID(),
-        status: 'active',
-        tasksCount: 0,
-      };
 
-      setProjects((previous) => [...previous, newProject]);
+      dispatch(visibleProjectsDeselected([id]));
+    } catch {
+      setActionError('Не удалось удалить проект. Попробуйте ещё раз.');
     }
+  }
 
-    setEditor(null);
+  async function handleArchiveProject(id: Project['id']): Promise<void> {
+    setActionError(null);
+
+    try {
+      await archiveProjects([id]).unwrap();
+
+      dispatch(visibleProjectsDeselected([id]));
+    } catch {
+      setActionError('Не удалось архивировать проект. Попробуйте ещё раз.');
+    }
+  }
+
+  async function handleSaveProject(values: ProjectFormValues, projectId?: Project['id']): Promise<void> {
+    setSaveError(null);
+
+    try {
+      if (projectId !== undefined) {
+        await updateProject({
+          id: projectId,
+          changes: values
+        }).unwrap();
+      } else {
+        await createProject(values).unwrap();
+      }
+
+      setEditor(null);
+    } catch {
+      setSaveError('Не удалось сохранить проект')
+    }
   }
 
   function handleCreateProject(): void {
-    setEditor({
-      mode: 'create'
-    });
+    setSaveError(null);
+    setEditor({ mode: 'create' });
   }
 
   function handleEditProject(projectId: Project['id']): void {
+    setSaveError(null);
     setEditor({
       mode: 'edit',
       projectId,
@@ -133,15 +139,16 @@ export function App() {
     dispatch(themeToggled());
   }
 
-  function handleArchiveAllSelectedProjects(ids: Project['id'][]) {
-    setProjects((previous) =>
-      previous.map((project) =>
-        ids.includes(project.id)
-          ? { ...project, status: 'archived' }
-          : project
-      )
-    );
-    dispatch(projectSelectionCleared());
+  async function handleArchiveAllSelectedProjects(ids: Project['id'][]) {
+    setActionError(null);
+
+    try {
+      await archiveProjects(ids).unwrap();
+
+      dispatch(projectSelectionCleared());
+    } catch {
+      setActionError('Не удалось архивировать выбранные проекты. Попробуйте ещё раз.');
+    }
   }
 
   function handleToggleFavorite(id: Project['id']): void {
@@ -162,14 +169,25 @@ export function App() {
         </Button>
       }
     >
-      {(status === 'idle' || status === 'loading') && (
+      {isLoading && (
         <section className="request-state" role="status" aria-live="polite">
           <span className="request-state__spinner" aria-hidden="true" />
           <h2 className="request-state__title">Загружаем проекты…</h2>
           <p className="request-state__description">Подготавливаем ваше рабочее пространство.</p>
         </section>
       )}
-      {status === 'error' && (
+      {isFetching && !isLoading && (
+        <p className="app-notice app-notice--updating" role="status">
+          <span className="app-notice__spinner" aria-hidden="true" />
+          Обновляем список…
+        </p>
+      )}
+      {actionError && (
+        <p className="app-notice app-notice--error" role="alert">
+          {actionError}
+        </p>
+      )}
+      {isError && (
         <section className="request-state request-state--error" role="alert">
           <span className="request-state__icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -178,19 +196,23 @@ export function App() {
             </svg>
           </span>
           <h2 className="request-state__title">Не удалось загрузить проекты</h2>
-          <p className="request-state__description">{loadError}</p>
           <div className="request-state__actions">
-            <Button onClick={() => setReloadKey((previous) => previous + 1)}>
+            <Button disabled={isFetching}
+                    onClick={() => refetch()}>
               Повторить
             </Button>
           </div>
         </section>
       )}
-      { status === 'success' &&
+      { hasData &&
         <ProjectsPage
           projects = {projects}
           editor= {editor}
           favoriteIds={favoriteIds}
+          isSubmitting={isCreating || isUpdating}
+          deletingId={deletingId}
+          archivingIds={archivingIds}
+          saveError={saveError}
           onCreate= {handleCreateProject}
           onEdit= {handleEditProject}
           onSave= {handleSaveProject}

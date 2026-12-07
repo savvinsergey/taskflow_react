@@ -19,6 +19,11 @@ interface ProjectsPageProps {
   editor: EditorState;
   favoriteIds: Project['id'][];
 
+  archivingIds: Project['id'][];
+  deletingId: Project['id'] | undefined;
+  isSubmitting: boolean;
+  saveError: string | null;
+
   onDelete: (id: Project['id']) => void;
   onArchive: (id: Project['id']) => void;
   onArchiveAllSelected: (ids: Project['id'][]) => void;
@@ -32,7 +37,7 @@ interface ProjectsPageProps {
 
 type SortOrder = 'asc' | 'desc';
 
-export function ProjectsPage({ projects, editor, favoriteIds,
+export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, saveError, archivingIds, deletingId,
                                onDelete, onArchive, onSave, onCreate, onEdit, onCancel, onToggleFavorite, onArchiveAllSelected }: ProjectsPageProps) {
   const dispatch = useAppDispatch();
 
@@ -109,6 +114,8 @@ export function ProjectsPage({ projects, editor, favoriteIds,
             key={editor.mode === 'edit' ? editor.projectId : 'create'}
             initialValues={initialFormValues}
             submitLabel={submitLabel}
+            isSubmitting={isSubmitting}
+            saveError={saveError}
             onSubmit={
               (values) =>
                 onSave(
@@ -201,7 +208,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
         <div className="projects-page__selection-actions">
           <Button variant="primary"
                   aria-label="Архивировать выбранные"
-                  disabled={selectedCount === 0}
+                  disabled={selectedCount === 0 || archivingIds.some(id => selectedIds.includes(id))}
                   onClick={() => onArchiveAllSelected(selectedIds)}>
             Архивировать выбранные
           </Button>
@@ -212,6 +219,7 @@ export function ProjectsPage({ projects, editor, favoriteIds,
         <div className="projects-page__grid">{visibleProjects.map((project) => (
           <ProjectCard key={project.id}
                        project={project}
+                       isBusy={project.id === deletingId || archivingIds.includes(project.id)}
                        isSelected={selectedIdsSet.has(project.id)}
                        isFavorite={favoriteIds.includes(project.id)}
                        onToggleSelection={handleToggleSelection}

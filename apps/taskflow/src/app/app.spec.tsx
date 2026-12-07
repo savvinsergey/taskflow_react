@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import { expect, it } from 'vitest';
 import App from './app';
 import userEvent from "@testing-library/user-event";
@@ -143,13 +143,15 @@ describe('App', () => {
       })
     );
 
-    expect(
-      screen.getByRole('heading', { name: 'Mobile application' })
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: 'Website redesign' })
+      ).not.toBeInTheDocument();
+    }, { timeout: 3000 });
 
     expect(
-      screen.queryByRole('heading', { name: 'Website redesign' })
-    ).not.toBeInTheDocument();
+      screen.getByRole('heading', {name: 'Mobile application'})
+    ).toBeInTheDocument();
 
     expect(
       screen.getByText('Выбрано: 0')

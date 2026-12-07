@@ -4,7 +4,6 @@ import App from './app/app';
 import {store} from "./app/store/store";
 import {Provider} from "react-redux";
 import {themeSet} from "./app/store/settings-slice";
-import {ProjectsQueryPreview} from "./app/ProjectsQueryPreview/projects-query-preview";
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
@@ -32,7 +31,7 @@ async function bootstrap(): Promise<void> {
   root.render(
     <StrictMode>
       <Provider store={store}>
-        <ProjectsQueryPreview/>
+        <App/>
       </Provider>
     </StrictMode>
   );

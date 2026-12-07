@@ -28,4 +28,21 @@
   .request-state--error {
     @apply border-[var(--error-border)];
   }
+
+  .app-notice {
+    @apply mb-5 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium [overflow-wrap:anywhere];
+  }
+
+  .app-notice--updating {
+    @apply border-[var(--border-color)] bg-[var(--surface-bg)] text-[var(--text-secondary)];
+  }
+
+  .app-notice--error {
+    @apply border-[var(--error-border)] bg-[var(--danger-bg)] text-[var(--danger-text)];
+  }
+
+  .app-notice__spinner {
+    @apply size-4 shrink-0 animate-spin rounded-full border-2 border-[var(--border-color)] border-t-[var(--focus-color)] motion-reduce:animate-none;
+  }
+
 }

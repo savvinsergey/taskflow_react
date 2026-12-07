@@ -8,6 +8,7 @@ interface ProjectCardProps {
   project: Project;
   isFavorite: boolean;
   isSelected: boolean;
+  isBusy: boolean;
   onToggleSelection: (id: Project['id']) => void;
   onToggleFavorite: (id: Project['id']) => void;
   onDelete: (id: Project['id']) => void;
@@ -15,10 +16,10 @@ interface ProjectCardProps {
   onEdit: (id: Project['id']) => void;
 }
 
-export function ProjectCard({ project, isFavorite, isSelected,
+export function ProjectCard({ project, isFavorite, isSelected, isBusy,
                               onDelete, onArchive, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) {
   return (
-    <article className={`project-card${isSelected ? ' project-card--selected' : ''}`} >
+    <article className={`project-card${isSelected ? ' project-card--selected' : ''}${isBusy ? ' project-card--busy' : ''}`} aria-busy={isBusy}>
       <Card>
         <div className="project-card__header">
           <h3 className="project-card__title">{project.name}</h3>
@@ -36,13 +37,34 @@ export function ProjectCard({ project, isFavorite, isSelected,
             </svg>
           </button>
         </div>
-        <p className="project-card__description">{project.description || 'Описание пока не добавлено'}</p>
-        <p className="project-card__count"><strong>{project.tasksCount}</strong> задач</p>
+
+        <p className="project-card__description">
+          {project.description || 'Описание пока не добавлено'}
+        </p>
+
+        <p className="project-card__count">
+          <strong>{project.tasksCount}</strong> задач
+        </p>
+
+        {isBusy && (
+          <p className="project-card__operation" role="status">
+            <span className="project-card__spinner" aria-hidden="true" />
+            Выполняем действие…
+          </p>
+        )}
+
         <div className="project-card__actions">
-          <Button variant="primary" onClick={() => onEdit(project.id)}>Редактировать</Button>
-          <Button variant="secondary" onClick={() => onArchive(project.id)}>Архивировать</Button>
-          <Button variant="danger" onClick={() => onDelete(project.id)}>Удалить</Button>
+          <Button variant="primary"
+                  disabled={isBusy}
+                  onClick={() => onEdit(project.id)}>Редактировать</Button>
+          <Button variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => onArchive(project.id)}>Архивировать</Button>
+          <Button variant="danger"
+                  disabled={isBusy}
+                  onClick={() => onDelete(project.id)}>Удалить</Button>
         </div>
+
         <label className="project-card__selection-label">
           <input
             className="project-card__selection-checkbox"

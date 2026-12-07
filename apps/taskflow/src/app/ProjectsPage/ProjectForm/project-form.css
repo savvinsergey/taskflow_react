@@ -55,5 +55,20 @@
 
   }
 
+
+  .project-form__error--server {
+    @apply my-4 rounded-xl border border-[var(--error-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm [overflow-wrap:anywhere];
+  }
+
+  .project-form__input {
+    &:disabled {
+      @apply cursor-not-allowed bg-[var(--secondary-bg)] text-[var(--text-secondary)] opacity-75;
+    }
+  }
+
+  .project-form__spinner {
+    @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none;
+  }
+
 }
 
