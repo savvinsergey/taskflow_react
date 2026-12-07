@@ -9,6 +9,8 @@ import {server} from "../mocks/server";
 import {http, HttpResponse} from "msw/http";
 import {projects} from "./projects.mock";
 import {ProjectsQueryPreview} from "./ProjectsQueryPreview/projects-query-preview";
+import {massArchiveProjects} from "../mocks/projects-db";
+import {projectsApi} from "./api/projects-api-slice";
 
 describe('App', () => {
   it('should render successfully', () => {
@@ -153,9 +155,12 @@ describe('App', () => {
       screen.getByRole('heading', {name: 'Mobile application'})
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByText('Выбрано: 0')
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByText('Выбрано: 0')
+      ).toBeInTheDocument(),
+      { timeout: 3000 }
+    );
 
     expect(
       screen.getByRole('button', { name: 'Архивировать выбранные' })
@@ -240,5 +245,175 @@ describe('App', () => {
     ).toBeInTheDocument();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('возвращает проект и сохраняет выбор при ошибке архивирования', async () => {
+    const user = userEvent.setup();
+
+    let releaseResponse!: () => void;
+
+    const responseGate = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+
+    server.use(
+      http.post('/api/projects/bulk-archive', async () => {
+        await responseGate;
+
+        return HttpResponse.json(
+          { message: 'Не удалось архивировать проекты' },
+          { status: 500 }
+        );
+      })
+    );
+
+    render(
+      <Provider store={makeStore()}>
+        <App />
+      </Provider>
+    );
+
+    await screen.findByRole('heading', {
+      name: 'Website redesign',
+    });
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    );
+
+    try {
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Архивировать выбранные',
+        })
+      );
+
+      // Сервер ещё не ответил, но карточка уже исчезла.
+      await waitFor(() => {
+        expect(
+          screen.queryByRole('heading', {
+            name: 'Website redesign',
+          })
+        ).not.toBeInTheDocument();
+      });
+
+      expect(screen.getByText('Выбрано: 1')).toBeInTheDocument();
+    } finally {
+      // Освобождаем handler даже при падении проверки.
+      releaseResponse();
+    }
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Website redesign',
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole('alert')
+    ).toHaveTextContent('Не удалось архивировать выбранные проекты');
+
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    ).toBeChecked();
+
+    expect(
+      screen.getByRole('button', { name: 'Архивировать выбранные' })
+    ).toBeEnabled();
+  });
+
+  it('карточка исчезает при успешном архивировании', async () => {
+    const user = userEvent.setup();
+
+    let releaseResponse!: () => void;
+
+    const responseGate = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+
+    server.use(
+      http.post('/api/projects/bulk-archive', async ({ request }) => {
+        const { ids } = await request.json() as { ids: string[] };
+
+        await responseGate;
+
+        massArchiveProjects(ids);
+
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+
+    const store = makeStore();
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    await screen.findByRole('heading', {
+      name: 'Website redesign',
+    });
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Выбрать проект: Website redesign',
+      })
+    );
+
+    try {
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Архивировать выбранные',
+        })
+      );
+
+      // Сервер ещё не ответил, но карточка уже исчезла.
+      await waitFor(() => {
+        expect(
+          screen.queryByRole('heading', {
+            name: 'Website redesign',
+          })
+        ).not.toBeInTheDocument();
+      });
+
+      expect(screen.getByText('Выбрано: 1')).toBeInTheDocument();
+    } finally {
+      // Освобождаем handler даже при падении проверки.
+      releaseResponse();
+    }
+
+    expect(
+      await screen.findByText('Выбрано: 0')
+    ).toBeInTheDocument();
+
+    await waitFor(
+      () => {
+        const query = projectsApi.endpoints.getProjects.select({
+          search: '',
+        })(store.getState());
+
+        expect(query.status).toBe('fulfilled');
+        expect(
+          query.data?.find((project) => project.name === 'Website redesign')
+            ?.status
+        ).toBe('archived');
+      },
+      { timeout: 3000 }
+    );
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Website redesign',
+      })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('alert')
+    ).not.toBeInTheDocument();
   });
 });

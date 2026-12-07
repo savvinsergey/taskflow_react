@@ -56,6 +56,36 @@ export const projectsApi = createApi({
         method: 'POST',
         body: { ids }
       }),
+      async onQueryStarted(ids, { dispatch, getState, queryFulfilled }) {
+        const selectedIds = new Set(ids);
+
+        const cachedArgs = projectsApi.util.selectCachedArgsForQuery(
+          getState(),
+          'getProjects'
+        );
+
+        const patches = cachedArgs.map((args) =>
+          dispatch(
+            projectsApi.util.updateQueryData(
+              'getProjects',
+              args,
+              (draft) => {
+                draft.forEach((project) => {
+                  if (selectedIds.has(project.id)) {
+                    project.status = 'archived';
+                  }
+                });
+              }
+            )
+          )
+        )
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patches.forEach(patch => patch.undo());
+        }
+      },
       invalidatesTags: (_result, error) =>
         error ? [] : [{ type: 'Project', id: 'LIST' }],
     }),
