@@ -4,7 +4,6 @@ import {ProjectsPage} from "./ProjectsPage/projects-page";
 import {PageLayout} from "./ui/PageLayout/page-layout";
 import {Project} from "./project";
 import {useEffect, useState} from "react";
-import {ProjectFormValues} from "./ProjectsPage/ProjectForm/project-form";
 import {Button} from "./ui/Button/button";
 import {useAppDispatch, useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
@@ -16,6 +15,8 @@ import {
   useGetProjectsQuery,
   useUpdateProjectMutation
 } from "./api/projects-api-slice";
+import {ProjectFormValues} from "./ProjectsPage/ProjectForm/project-form.schema";
+import {ProjectSaveResult} from "./project-save-result";
 
 export type EditorState =
   | { mode: 'create' }
@@ -99,7 +100,7 @@ export function App() {
     }
   }
 
-  async function handleSaveProject(values: ProjectFormValues, projectId?: Project['id']): Promise<void> {
+  async function handleSaveProject(values: ProjectFormValues, projectId?: Project['id']): Promise<ProjectSaveResult> {
     setSaveError(null);
 
     try {
@@ -113,8 +114,40 @@ export function App() {
       }
 
       setEditor(null);
-    } catch {
-      setSaveError('Не удалось сохранить проект')
+      return { success: true };
+    } catch(error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'status' in error &&
+        error.status === 409 &&
+        'data' in error
+      ) {
+        const data = error.data;
+
+        if (
+          typeof data === 'object' &&
+          data !== null &&
+          'fieldErrors' in data
+        ) {
+          const fieldErrors = data.fieldErrors;
+
+          if (
+            typeof fieldErrors === 'object' &&
+            fieldErrors !== null &&
+            'name' in fieldErrors &&
+            typeof fieldErrors.name === 'string'
+          ) {
+            return {
+              success: false,
+              fieldErrors: { name: fieldErrors.name },
+            };
+          }
+        }
+      }
+
+      setSaveError('Не удалось сохранить проект');
+      return { success: false };
     }
   }
 

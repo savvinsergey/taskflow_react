@@ -1,7 +1,7 @@
 import './projects-page.css';
 import {ProjectCard} from "./ProjectCard/project-card";
 import {Project} from "../project";
-import {ProjectForm, ProjectFormValues} from "./ProjectForm/project-form";
+import {ProjectForm} from "./ProjectForm/project-form";
 import {EditorState} from "../app";
 import {Button} from "../ui/Button/button";
 import {useState} from "react";
@@ -13,6 +13,8 @@ import {
   visibleProjectsSelected
 } from "../store/project-selection-slice";
 import {useAppDispatch, useAppSelector} from "../store/hooks";
+import {ProjectFormValues} from "./ProjectForm/project-form.schema";
+import {ProjectSaveResult} from "../project-save-result";
 
 interface ProjectsPageProps {
   projects: Project[];
@@ -28,7 +30,7 @@ interface ProjectsPageProps {
   onArchive: (id: Project['id']) => void;
   onArchiveAllSelected: (ids: Project['id'][]) => void;
 
-  onSave: (values: ProjectFormValues, id?: Project['id']) => void;
+  onSave: (values: ProjectFormValues, id?: Project['id']) => Promise<ProjectSaveResult>;
   onCreate: () => void;
   onEdit: (id: Project['id']) => void;
   onCancel: () => void;
@@ -116,12 +118,11 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
             submitLabel={submitLabel}
             isSubmitting={isSubmitting}
             saveError={saveError}
-            onSubmit={
-              (values) =>
-                onSave(
-                  values,
-                  editor.mode === 'edit' ? editor.projectId : undefined
-                )
+            onSubmit={(values) =>
+              onSave(
+                values,
+                editor.mode === 'edit' ? editor.projectId : undefined
+              )
             }
             onCancel={onCancel}/>
       }

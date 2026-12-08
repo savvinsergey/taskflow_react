@@ -61,6 +61,22 @@ export const handlers = [
       )
     }
 
+    const nameExists = getProjectsSnapshot().some(
+      (project) => project.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (nameExists) {
+      return HttpResponse.json(
+        {
+          message: 'Проверьте поля формы',
+          fieldErrors: {
+            name: 'Проект с таким названием уже существует',
+          },
+        },
+        { status: 409 }
+      );
+    }
+
     return HttpResponse.json(
       createProject(name, description),
       { status: 201 }

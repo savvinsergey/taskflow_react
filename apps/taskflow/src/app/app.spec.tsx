@@ -416,4 +416,64 @@ describe('App', () => {
       screen.queryByRole('alert')
     ).not.toBeInTheDocument();
   });
+
+  it('показывает ошибку занятого названия и позволяет исправить его', async () => {
+    const user = userEvent.setup();
+    const store = makeStore();
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    await screen.findByRole('heading', {
+      name: 'Website redesign',
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Создать проект' })
+    );
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'Название проекта' }),
+      'Website redesign'
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'Создать' })
+    );
+
+    expect(
+      await screen.findByText('Проект с таким названием уже существует')
+    ).toBeInTheDocument();
+
+    const nameInput = screen.getByRole('textbox', {
+      name: 'Название проекта',
+    });
+
+    expect(nameInput).toHaveValue('Website redesign');
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+
+    await waitFor(() => {
+      expect(nameInput).toBeEnabled();
+    });
+
+    await user.clear(nameInput);
+    await user.type(nameInput,'Refactoring');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Создать' })
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Refactoring'
+      }, { timeout: 3000 })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('textbox', { name: 'Название проекта' })
+    ).not.toBeInTheDocument();
+  });
 });

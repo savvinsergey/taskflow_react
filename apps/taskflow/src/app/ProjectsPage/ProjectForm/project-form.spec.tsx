@@ -35,7 +35,7 @@ describe('ProjectForm', () => {
 
   it('отправляет форму без пробелов по краям в названии и описании', async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn().mockResolvedValue({ success: true });
 
     render(
       <ProjectForm

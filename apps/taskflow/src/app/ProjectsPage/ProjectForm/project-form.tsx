@@ -1,61 +1,66 @@
 import './project-form.css';
-import type { Project } from '../../project';
-import {FormEvent, useEffect, useRef, useState} from "react";
+import {useEffect} from "react";
 import {Button} from "../../ui/Button/button";
+import {projectFormSchema, ProjectFormValues} from "./project-form.schema";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {ProjectSaveResult} from "../../project-save-result";
 
-export type ProjectFormValues = Pick<
-  Project,
-  'name' | 'description'
->;
 
 interface ProjectFormProps {
   initialValues?: ProjectFormValues;
   submitLabel: string;
   isSubmitting: boolean;
   saveError: string | null;
-  onSubmit: (values: ProjectFormValues) => void;
+  onSubmit: (values: ProjectFormValues) => Promise<ProjectSaveResult>;
   onCancel: () => void;
 }
 
 export function ProjectForm({ initialValues, submitLabel, isSubmitting, saveError,
                               onCancel, onSubmit }: ProjectFormProps) {
-  const [name, setName] = useState<string>(initialValues?.name ?? '');
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [description, setDescription] = useState(initialValues?.description ?? '');
-  const nameRef = useRef<HTMLInputElement>(null)
+  const {
+    register,
+    handleSubmit,
+    setFocus,
+    setError,
+    formState: { errors, isSubmitting: isFormSubmitting },
+  } = useForm<ProjectFormValues>({
+    resolver: zodResolver(projectFormSchema),
+    defaultValues: {
+      name: initialValues?.name ?? '',
+      description: initialValues?.description ?? '',
+    },
+  });
+
+  const isBusy = isSubmitting || isFormSubmitting;
 
   useEffect(() => {
-    nameRef.current?.focus()
-  }, [])
+    setFocus('name');
+  }, [setFocus]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitForm = handleSubmit(
+    async (values) => {
+      if (isSubmitting) return;
 
-    if (isSubmitting) return;
+      const result = await onSubmit(values);
 
-    const nameValue = name.trim();
-    const descriptionValue = description.trim();
-    if (!nameValue) {
-      setNameError('Введите название проекта');
-      return;
-    }
+      if (!result.success && result.fieldErrors?.name) {
+        setError(
+          'name',
+          {
+            type: 'server',
+            message: result.fieldErrors.name,
+          },
+          { shouldFocus: true }
+        );
+      }
+    });
 
-    setNameError(null);
-    onSubmit({ name: nameValue, description: descriptionValue });
-  }
-
-  const handleCancel = () => {
-    setName('');
-    setNameError(null);
-    setDescription('');
-
-    onCancel();
-  }
 
   return (
     <form className="project-form"
-          aria-busy={isSubmitting}
-          onSubmit={handleSubmit}>
+          aria-busy={isBusy}
+          onSubmit={submitForm}>
       <h2 className="project-form__heading">{initialValues ? 'Редактирование проекта' : 'Новый проект'}</h2>
 
       {saveError && (
@@ -67,17 +72,18 @@ export function ProjectForm({ initialValues, submitLabel, isSubmitting, saveErro
         <label htmlFor="project-name" className="project-form__label">Название проекта</label>
         <input
           id="project-name"
-          ref={nameRef}
           className="project-form__input"
           placeholder="Например, обновление сайта"
-          aria-invalid={!!nameError}
-          aria-describedby={nameError ? 'project-name-error' : undefined}
-          disabled={isSubmitting}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? 'project-name-error' : undefined}
+          disabled={isBusy}
+          {...register('name')}
         />
         {
-          nameError && <span className="project-form__error" id="project-name-error">{nameError}</span>
+          errors.name &&
+            <span className="project-form__error" id="project-name-error">
+              {errors.name.message}
+            </span>
         }
       </div>
       <div className="project-form__field">
@@ -86,22 +92,31 @@ export function ProjectForm({ initialValues, submitLabel, isSubmitting, saveErro
           id="project-description"
           className={`project-form__input project-form__textarea`}
           placeholder="Что нужно сделать и какой результат ожидается"
-          disabled={isSubmitting}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
+          aria-invalid={!!errors.description}
+          aria-describedby={
+            errors.description ? 'project-description-error' : undefined
+          }
+          disabled={isBusy}
+          {...register('description')}
         />
+        {
+          errors.description &&
+            <span className="project-form__error" id="project-description-error">
+              {errors.description.message}
+            </span>
+        }
       </div>
 
       <div className="project-form__actions">
       <Button variant="secondary" type="button"
-              disabled={isSubmitting}
-              onClick={handleCancel}>
+              disabled={isBusy}
+              onClick={onCancel}>
         Отменить
       </Button>
       <Button type="submit"
-        disabled={isSubmitting}>
-        {isSubmitting && <span className="project-form__spinner" aria-hidden="true" />}
-        {isSubmitting ? 'Сохраняем…' : submitLabel}
+        disabled={isBusy}>
+        {isBusy && <span className="project-form__spinner" aria-hidden="true" />}
+        {isBusy ? 'Сохраняем…' : submitLabel}
       </Button>
       </div>
     </form>
