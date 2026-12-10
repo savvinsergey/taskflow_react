@@ -13,11 +13,12 @@ interface ProjectCardProps {
   onToggleFavorite: (id: Project['id']) => void;
   onDelete: (id: Project['id']) => void;
   onArchive: (id: Project['id']) => void;
+  onRestore: (id: Project['id']) => void;
   onEdit: (id: Project['id']) => void;
 }
 
 export function ProjectCard({ project, isFavorite, isSelected, isBusy,
-                              onDelete, onArchive, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) {
+                              onDelete, onArchive, onRestore, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) {
   return (
     <article className={`project-card${isSelected ? ' project-card--selected' : ''}${isBusy ? ' project-card--busy' : ''}`} aria-busy={isBusy}>
       <Card>
@@ -57,9 +58,20 @@ export function ProjectCard({ project, isFavorite, isSelected, isBusy,
           <Button variant="primary"
                   disabled={isBusy}
                   onClick={() => onEdit(project.id)}>Редактировать</Button>
-          <Button variant="secondary"
-                  disabled={isBusy}
-                  onClick={() => onArchive(project.id)}>Архивировать</Button>
+          {
+            project.status === 'active'
+              ? <Button variant="secondary"
+                        disabled={isBusy}
+                        onClick={() => onArchive(project.id)}>
+                  Архивировать
+                </Button>
+              : <Button variant="secondary"
+                        disabled={isBusy}
+                        onClick={() => onRestore(project.id)}>
+                  Восстановить
+                </Button>
+          }
+
           <Button variant="danger"
                   disabled={isBusy}
                   onClick={() => onDelete(project.id)}>Удалить</Button>

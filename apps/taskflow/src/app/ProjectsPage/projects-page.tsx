@@ -23,11 +23,13 @@ interface ProjectsPageProps {
 
   archivingIds: Project['id'][];
   deletingId: Project['id'] | undefined;
+  updatingId: Project['id'] | undefined;
   isSubmitting: boolean;
   saveError: string | null;
 
   onDelete: (id: Project['id']) => void;
-  onArchive: (id: Project['id']) => void;
+  onArchive: (id: Project['id'] ) => void;
+  onRestore: (id: Project['id'] ) => void;
   onArchiveAllSelected: (ids: Project['id'][]) => void;
 
   onSave: (values: ProjectFormValues, id?: Project['id']) => Promise<ProjectSaveResult>;
@@ -38,19 +40,28 @@ interface ProjectsPageProps {
 }
 
 type SortOrder = 'asc' | 'desc';
+type StatusFilter = 'active' | 'archived' | 'all';
 
-export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, saveError, archivingIds, deletingId,
-                               onDelete, onArchive, onSave, onCreate, onEdit, onCancel, onToggleFavorite, onArchiveAllSelected }: ProjectsPageProps) {
+export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, saveError, archivingIds, deletingId, updatingId,
+                               onDelete, onArchive, onRestore, onSave, onCreate, onEdit, onCancel, onToggleFavorite, onArchiveAllSelected }: ProjectsPageProps) {
   const dispatch = useAppDispatch();
 
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const selectedIdsSet = useAppSelector(selectSelectedIdsSet);
   const selectedIds = useAppSelector(selectSelectedIds)
   const selectedCount = useAppSelector(selectSelectedCount);
+  const selectedActiveIds = projects
+    .filter(
+      (project) =>
+        project.status === 'active' &&
+        selectedIdsSet.has(project.id)
+    )
+    .map((project) => project.id);
 
   const initialFormValues = editor?.mode === 'edit'
     ? projects.find(({ id }) => id === editor.projectId)
@@ -59,14 +70,25 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
   const submitLabel = editor?.mode === 'edit'
     ? 'Сохранить' : 'Создать'
 
+  const countLabels: Record<StatusFilter, string> = {
+    active: 'Активных проектов',
+    archived: 'Архивных проектов',
+    all: 'Всего проектов',
+  };
+
+  const emptyMessages: Record<StatusFilter, string> = {
+    active: 'Активных проектов пока нет',
+    archived: 'Архивных проектов пока нет',
+    all: 'Проектов пока нет',
+  };
+
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
 
-  const activeProjects = projects
-    .filter(
-      (project) => project.status === 'active'
-    );
+  const statusFilteredProjects = projects.filter(
+    (project) => statusFilter === 'all' || project.status === statusFilter
+  );
 
-  const favoriteFilteredProjects = activeProjects.filter(
+  const favoriteFilteredProjects = statusFilteredProjects.filter(
     (project) => !onlyFavorites || favoriteIds.includes(project.id)
   );
 
@@ -140,7 +162,7 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
         <p className="projects-page__summary">
           {normalizedSearch || onlyFavorites
             ? `Найдено: ${visibleProjects.length}`
-            : `Активных проектов: ${activeProjects.length}`}
+            : `${countLabels[statusFilter]}: ${statusFilteredProjects.length}`}
         </p>
       }
       </div>
@@ -177,6 +199,25 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
             <option value="desc">По убыванию</option>
           </select>
         </div>
+        <div className="projects-page__status-field">
+          <label htmlFor="project-status" className="projects-page__label">Статус</label>
+          <select
+            id="project-status"
+            className="projects-page__select"
+            value={statusFilter}
+            onChange={(event) => {
+              const value = event.target.value;
+
+              if (value === 'active' || value === 'archived' || value === 'all') {
+                setStatusFilter(value);
+              }
+            }}
+          >
+            <option value="active">Активные</option>
+            <option value="archived">Архивные</option>
+            <option value="all">Все проекты</option>
+          </select>
+        </div>
         <div className="projects-page__favorites-row">
           <label htmlFor="only-favorites" className="projects-page__checkbox-label">
             <input
@@ -209,8 +250,12 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
         <div className="projects-page__selection-actions">
           <Button variant="primary"
                   aria-label="Архивировать выбранные"
-                  disabled={selectedCount === 0 || archivingIds.some(id => selectedIds.includes(id))}
-                  onClick={() => onArchiveAllSelected(selectedIds)}>
+                  disabled={selectedActiveIds.length === 0 ||
+                    archivingIds.length > 0 ||
+                    deletingId !== undefined ||
+                    updatingId !== undefined
+                }
+                  onClick={() => onArchiveAllSelected(selectedActiveIds)}>
             Архивировать выбранные
           </Button>
         </div>
@@ -220,22 +265,23 @@ export function ProjectsPage({ projects, editor, favoriteIds, isSubmitting, save
         <div className="projects-page__grid">{visibleProjects.map((project) => (
           <ProjectCard key={project.id}
                        project={project}
-                       isBusy={project.id === deletingId || archivingIds.includes(project.id)}
+                       isBusy={project.id === deletingId || project.id === updatingId || archivingIds.includes(project.id)}
                        isSelected={selectedIdsSet.has(project.id)}
                        isFavorite={favoriteIds.includes(project.id)}
                        onToggleSelection={handleToggleSelection}
                        onToggleFavorite={onToggleFavorite}
                        onDelete={onDelete}
                        onArchive={onArchive}
+                       onRestore={onRestore}
                        onEdit={onEdit}
           />
         ))}</div>
       ) : (
         <p className="projects-page__empty">
-          {activeProjects.length === 0
-            ? 'Активных проектов пока нет'
+          {statusFilteredProjects.length === 0
+            ? emptyMessages[statusFilter]
             : onlyFavorites && favoriteFilteredProjects.length === 0
-              ? 'В избранном пока нет активных проектов'
+              ? 'В избранном нет проектов с выбранным статусом'
               : 'По вашему запросу ничего не найдено'}
         </p>
       )}

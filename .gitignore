@@ -33,3 +33,7 @@ yarn-error.log*
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 .vitest
+
+# Next.js
+.next
+out

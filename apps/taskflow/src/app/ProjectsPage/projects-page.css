@@ -21,12 +21,13 @@
   }
 
   .projects-page__selection,
-.projects-page__filters {
+  .projects-page__filters {
     @apply grid gap-5 bg-[var(--surface-bg)] grid-cols-[minmax(0,_1fr)_minmax(200px,_260px)] py-5 px-6 border border-[var(--border-color)] rounded-[16px];
   }
 
   .projects-page__search-field,
-.projects-page__sort-field {
+  .projects-page__status-field,
+  .projects-page__sort-field {
     @apply grid min-w-0 gap-2 content-start;
   }
 

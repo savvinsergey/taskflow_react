@@ -7,7 +7,7 @@ import {useEffect, useState} from "react";
 import {Button} from "./ui/Button/button";
 import {useAppDispatch, useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
-import {projectSelectionCleared, visibleProjectsDeselected} from "./store/project-selection-slice";
+import {visibleProjectsDeselected} from "./store/project-selection-slice";
 import {
   useArchiveProjectsMutation,
   useCreateProjectMutation,
@@ -37,7 +37,7 @@ export function App() {
   const [createProject, { isLoading: isCreating }] =
     useCreateProjectMutation();
 
-  const [updateProject, { isLoading: isUpdating }] =
+  const [updateProject, updateState] =
     useUpdateProjectMutation();
 
   const [deleteProject, deleteState] =
@@ -45,6 +45,12 @@ export function App() {
 
   const [archiveProjects, archiveState] =
     useArchiveProjectsMutation();
+
+  const updatingId = updateState.isLoading
+    ? updateState.originalArgs?.id
+    : undefined;
+
+  const isUpdating = updateState.isLoading;
 
   const deletingId = deleteState.isLoading
     ? deleteState.originalArgs
@@ -97,6 +103,18 @@ export function App() {
       dispatch(visibleProjectsDeselected([id]));
     } catch {
       setActionError('Не удалось архивировать проект. Попробуйте ещё раз.');
+    }
+  }
+
+  async function handleRestoreProject(id: Project['id']): Promise<void> {
+    setActionError(null);
+
+    try {
+      await updateProject({ id, changes: { status: 'active' }}).unwrap();
+
+      dispatch(visibleProjectsDeselected([id]));
+    } catch {
+      setActionError('Не удалось восстановить проект. Попробуйте ещё раз.');
     }
   }
 
@@ -178,7 +196,7 @@ export function App() {
     try {
       await archiveProjects(ids).unwrap();
 
-      dispatch(projectSelectionCleared());
+      dispatch(visibleProjectsDeselected(ids));
     } catch {
       setActionError('Не удалось архивировать выбранные проекты. Попробуйте ещё раз.');
     }
@@ -244,6 +262,7 @@ export function App() {
           favoriteIds={favoriteIds}
           isSubmitting={isCreating || isUpdating}
           deletingId={deletingId}
+          updatingId={updatingId}
           archivingIds={archivingIds}
           saveError={saveError}
           onCreate= {handleCreateProject}
@@ -252,6 +271,7 @@ export function App() {
           onCancel= {handleCancelProject}
           onDelete = {handleDeleteProject}
           onArchive = {handleArchiveProject}
+          onRestore = {handleRestoreProject}
           onToggleFavorite = {handleToggleFavorite}
           onArchiveAllSelected = {handleArchiveAllSelectedProjects}
         />

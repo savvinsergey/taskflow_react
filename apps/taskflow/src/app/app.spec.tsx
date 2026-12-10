@@ -52,7 +52,7 @@ describe('App', () => {
     );
 
     expect(
-      screen.getByText('В избранном пока нет активных проектов')
+      screen.getByText('В избранном нет проектов с выбранным статусом')
     ).toBeInTheDocument();
 
     await user.click(
@@ -475,5 +475,85 @@ describe('App', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Название проекта' })
     ).not.toBeInTheDocument();
+  });
+
+  it('успех восстановления', async () => {
+    const user = userEvent.setup();
+    const store = makeStore();
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Статус' }),
+      'archived'
+    );
+
+    await screen.findByRole('heading', {
+      name: 'Legacy migration',
+    });
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Восстановить',
+      })
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: 'Legacy migration' })
+      ).not.toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Статус' }),
+      'active'
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Legacy migration',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('ошибка восстановления', async () => {
+    const user = userEvent.setup();
+    const store = makeStore();
+
+    server.use(
+      http.patch('/api/projects/:id', () =>
+        HttpResponse.json({ message: 'Сервис недоступен' }, { status: 500 })
+      )
+    );
+
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>
+    );
+
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Статус' }),
+      'archived'
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Legacy migration' })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Восстановить' })
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Legacy migration' })
+    ).toBeInTheDocument();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Не удалось восстановить проект. Попробуйте ещё раз.');
   });
 });
