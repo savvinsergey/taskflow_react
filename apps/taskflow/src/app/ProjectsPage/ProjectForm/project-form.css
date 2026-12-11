@@ -70,5 +70,19 @@
     @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none;
   }
 
+
+  .project-form__heading { @apply font-semibold; }
+
+  .project-form__error { @apply [overflow-wrap:anywhere]; }
+
+  .project-form__input {
+    &:focus-visible { @apply outline-2 outline-offset-2 outline-[var(--focus-color)]; }
+    &[aria-invalid='true']:focus-visible { @apply outline-[var(--error-border)]; }
+  }
+
+  @media (max-width: 420px) {
+    .project-form__actions > .button { @apply w-full; }
+  }
+
 }
 

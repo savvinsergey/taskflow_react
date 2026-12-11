@@ -32,5 +32,12 @@
     @apply opacity-50 cursor-not-allowed;
   }
 
+
+  .button {
+    @apply min-h-11 break-words;
+
+    &:focus-visible { @apply outline-3 outline-offset-2 outline-[var(--focus-ring)]; }
+  }
+
 }
 

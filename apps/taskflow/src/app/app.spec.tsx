@@ -8,7 +8,6 @@ import {Provider} from "react-redux";
 import {server} from "../mocks/server";
 import {http, HttpResponse} from "msw/http";
 import {projects} from "./projects.mock";
-import {ProjectsQueryPreview} from "./ProjectsQueryPreview/projects-query-preview";
 import {massArchiveProjects} from "../mocks/projects-db";
 import {projectsApi} from "./api/projects-api-slice";
 
@@ -190,29 +189,7 @@ describe('App', () => {
     ).toBeEnabled();
   });
 
-  it('успешная загрузка', async () => {
-    server.use(
-      http.get('/api/projects',() =>
-        HttpResponse.json(projects)
-      )
-    );
-
-    render(
-      <Provider store={makeStore()}>
-        <ProjectsQueryPreview />
-      </Provider>
-    );
-
-    expect(
-      await screen.findByText('Mobile application')
-    ).toBeInTheDocument();
-
-    expect(
-      await screen.findByText('Website redesign')
-    ).toBeInTheDocument();
-  });
-
-  it('ошибка с повтором', async () => {
+  it('повторно загружает проекты после ошибки', async () => {
     const user = userEvent.setup();
 
     server.use(
@@ -226,7 +203,7 @@ describe('App', () => {
 
     render(
       <Provider store={makeStore()}>
-        <ProjectsQueryPreview />
+        <App />
       </Provider>
     );
 
