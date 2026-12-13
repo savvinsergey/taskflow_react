@@ -20,7 +20,7 @@ enum ProjectStatus {
 
 model Project {
   id          String        @id @default(uuid())
-  name        String        @db.VarChar(100)
+  name        String        @unique @db.Citext
   description String        @default("") @db.VarChar(1000)
   status      ProjectStatus @default(active)
   tasksCount  Int           @default(0)

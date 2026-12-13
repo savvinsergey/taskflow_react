@@ -20,7 +20,10 @@ try {
 }
 
 async function bootstrap(): Promise<void> {
-  if (import.meta.env.DEV) {
+  if (
+    import.meta.env.DEV &&
+    import.meta.env.VITE_API_MOCKING === 'enabled'
+  ) {
     const { worker } = await import('./mocks/browser');
 
     await worker.start({

@@ -28,8 +28,6 @@ export function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
   const params = new URLSearchParams(searchParams.toString());
 
   const search = params.get("search") ?? "";
-  const normalizedSearch = search.trim().toLowerCase()
-
   const rawStatus = searchParams.get('status');
   const status: StatusFilter =
     rawStatus === 'archived' || rawStatus === 'all'
@@ -39,17 +37,7 @@ export function ProjectsCatalog({ projects }: ProjectsCatalogProps) {
   const sort: SortOrder =
     searchParams.get('sort') === 'desc' ? 'desc' : 'asc';
 
-  const visibleProjects = projects
-    .filter(
-      (project) =>
-        (status === 'all' || project.status === status) &&
-        project.name.toLowerCase().includes(normalizedSearch)
-    )
-    .sort((a, b) =>
-      sort === 'asc'
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name)
-    );
+  const visibleProjects = projects;
 
   const handleToggleSelection = (projectId: string) => {
     dispatch(projectSelectionToggled(projectId));
