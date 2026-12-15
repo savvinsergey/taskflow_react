@@ -1,7 +1,7 @@
 import {configureStore} from '@reduxjs/toolkit';
 import {settingsReducer} from './settings-slice';
-import {projectSelectionReducer} from "./project-selection-slice";
-import {projectsApi} from "../api/projects-api-slice";
+import {projectSelectionReducer} from "../../features/project-selection";
+import { projectsApi } from '../../entities/project';
 
 export function makeStore() {
   return configureStore({

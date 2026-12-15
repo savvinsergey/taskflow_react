@@ -1,0 +1,23 @@
+export declare const useAppDispatch: import("react-redux").UseDispatch<import("redux-thunk").ThunkDispatch<{
+    settings: import("./settings-slice").SettingsState;
+    projectSelection: import("../../features/project-selection").ProjectSelectionState;
+    projectsApi: import("@reduxjs/toolkit/query").CombinedState<{
+        getProjects: import("@reduxjs/toolkit/query").QueryDefinition<import("../../entities/project/api/projects-api-slice").GetProjectsArgs, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project[], "projectsApi", unknown>;
+        createProject: import("@reduxjs/toolkit/query").MutationDefinition<import("../../entities/project/api/projects-api-types").CreateProjectInput, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project, "projectsApi", unknown>;
+        updateProject: import("@reduxjs/toolkit/query").MutationDefinition<import("../../entities/project/api/projects-api-types").UpdateProjectInput, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project, "projectsApi", unknown>;
+        deleteProject: import("@reduxjs/toolkit/query").MutationDefinition<string, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", void, "projectsApi", unknown>;
+        archiveProjects: import("@reduxjs/toolkit/query").MutationDefinition<string[], import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", void, "projectsApi", unknown>;
+    }, "Project", "projectsApi">;
+}, undefined, import("redux").UnknownAction> & import("redux").Dispatch<import("redux").UnknownAction>>;
+export declare const useAppSelector: import("react-redux").UseSelector<{
+    settings: import("./settings-slice").SettingsState;
+    projectSelection: import("../../features/project-selection").ProjectSelectionState;
+    projectsApi: import("@reduxjs/toolkit/query").CombinedState<{
+        getProjects: import("@reduxjs/toolkit/query").QueryDefinition<import("../../entities/project/api/projects-api-slice").GetProjectsArgs, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project[], "projectsApi", unknown>;
+        createProject: import("@reduxjs/toolkit/query").MutationDefinition<import("../../entities/project/api/projects-api-types").CreateProjectInput, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project, "projectsApi", unknown>;
+        updateProject: import("@reduxjs/toolkit/query").MutationDefinition<import("../../entities/project/api/projects-api-types").UpdateProjectInput, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", import("@taskflow/contracts").Project, "projectsApi", unknown>;
+        deleteProject: import("@reduxjs/toolkit/query").MutationDefinition<string, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", void, "projectsApi", unknown>;
+        archiveProjects: import("@reduxjs/toolkit/query").MutationDefinition<string[], import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", void, "projectsApi", unknown>;
+    }, "Project", "projectsApi">;
+}>;
+//# sourceMappingURL=hooks.d.ts.map

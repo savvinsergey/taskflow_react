@@ -9,7 +9,7 @@ import {server} from "../mocks/server";
 import {http, HttpResponse} from "msw/http";
 import {projects} from "./projects.mock";
 import {massArchiveProjects} from "../mocks/projects-db";
-import {projectsApi} from "./api/projects-api-slice";
+import { projectsApi } from '../entities/project';
 
 describe('App', () => {
   it('should render successfully', () => {

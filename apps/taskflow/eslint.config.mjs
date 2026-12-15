@@ -1,3 +1,4 @@
+import boundaries from "./fsd-boundaries.mjs";
 import nx from "@nx/eslint-plugin";
 import baseConfig from "../../eslint.config.mjs";
 
@@ -11,7 +12,7 @@ export default [
             "**/*.js",
             "**/*.jsx"
         ],
-        // Override or add rules here
-        rules: {}
+        plugins: { fsd: { rules: { boundaries } } },
+        rules: { "fsd/boundaries": "error" }
     }
 ];

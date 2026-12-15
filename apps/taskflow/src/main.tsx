@@ -27,7 +27,7 @@ async function bootstrap(): Promise<void> {
     const { worker } = await import('./mocks/browser');
 
     await worker.start({
-      onUnhandledRequest: 'bypass',
+      onUnhandledFrame: 'bypass',
     });
   }
 

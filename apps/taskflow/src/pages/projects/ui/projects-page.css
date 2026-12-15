@@ -1,0 +1,145 @@
+@reference "../../../styles.css";
+@layer components {
+  .projects-page {
+    @apply grid gap-7;
+  }
+
+  .projects-page__toolbar {
+    @apply flex items-center justify-between flex-wrap gap-4;
+  }
+
+  .projects-page__summary {
+    @apply text-sm text-[var(--text-secondary)];
+  }
+
+  .projects-page__grid {
+    @apply grid gap-5 grid-cols-[repeat(auto-fit,_minmax(min(100%,_320px),_1fr))];
+  }
+
+  .projects-page__empty {
+    @apply text-center text-[var(--text-secondary)] py-14 px-6 border border-dashed border-[var(--empty-border)] rounded-[18px] bg-[var(--empty-bg)];
+  }
+
+  .projects-page__filters {
+    @apply grid gap-5 bg-[var(--surface-bg)] grid-cols-[minmax(0,_1fr)_minmax(160px,_200px)_minmax(160px,_200px)] py-5 px-6 border border-[var(--border-color)] rounded-[16px];
+  }
+
+  .projects-page__search-field,
+  .projects-page__status-field,
+  .projects-page__sort-field {
+    @apply grid min-w-0 gap-2 content-start;
+  }
+
+  .projects-page__label {
+    @apply font-semibold text-[var(--label-color)] text-[13px];
+  }
+
+  .projects-page__input,
+  .projects-page__select {
+    @apply min-w-0 w-full text-sm text-[var(--text-primary)] min-h-[46px] py-[11px] px-3.5 border border-[var(--input-border)] rounded-[10px] bg-[var(--input-bg)] [transition:border-color_150ms,_box-shadow_150ms];
+  }
+
+  .projects-page__input:hover,
+  .projects-page__select:hover {
+    @apply border-[var(--border-hover)];
+  }
+
+  .projects-page__input:focus-visible,
+  .projects-page__select:focus-visible {
+    @apply border-[var(--focus-color)] outline-2 outline-[var(--focus-color)] outline-offset-[2px] shadow-[0_0_0_4px_var(--focus-shadow)];
+  }
+
+  .projects-page__input::placeholder {
+    @apply text-[var(--placeholder-color)];
+  }
+
+  .projects-page__select {
+    @apply cursor-pointer;
+  }
+
+  @media (max-width: 900px) {
+    .projects-page__filters { @apply grid-cols-2; }
+    .projects-page__search-field { @apply col-span-2; }
+  }
+
+  @media (max-width: 600px) {
+    .projects-page__search-field { @apply col-span-1; }
+    .projects-page__filters {
+      @apply gap-4 grid-cols-[minmax(0,_1fr)] p-4.5;
+    }
+
+  }
+
+  .projects-page__favorites-row {
+    @apply [grid-column:1/-1] pt-3 border-t border-[var(--divider-color)];
+  }
+
+  .projects-page__checkbox-label {
+    @apply inline-flex items-center cursor-pointer font-medium text-sm gap-2.5 min-h-11 py-1.5 px-2.5 rounded-[8px] text-[var(--label-color)];
+  }
+
+  .projects-page__checkbox-label:hover {
+    @apply bg-[var(--secondary-bg)];
+  }
+
+  .projects-page__checkbox {
+    @apply cursor-pointer m-0 flex-none w-4.5 h-4.5 accent-[var(--primary-bg)];
+  }
+
+  .projects-page__checkbox:focus-visible {
+    @apply outline-3 outline-[var(--focus-ring)] outline-offset-[3px];
+  }
+
+  .projects-page__selection {
+    @apply flex items-center justify-between flex-wrap gap-4 bg-[var(--surface-bg)] py-4.5 px-5 border border-[var(--border-color)] rounded-[16px];
+  }
+
+  .projects-page__selection-count {
+    @apply font-semibold text-sm text-[var(--text-primary)] flex-none py-2 px-3 rounded-[9px] bg-[var(--secondary-bg)] [font-variant-numeric:tabular-nums];
+  }
+
+  .projects-page__selection-controls,
+  .projects-page__selection-actions {
+    @apply flex items-center flex-wrap gap-2;
+  }
+
+  .projects-page__selection-controls {
+    @apply min-w-0 flex-auto;
+  }
+
+  .projects-page__selection-actions {
+    @apply ml-auto;
+  }
+
+  @media (max-width: 600px) {
+    .projects-page__selection {
+      @apply items-start p-4;
+    }
+
+    .projects-page__selection-controls,
+  .projects-page__selection-actions {
+      @apply w-full;
+    }
+
+    .projects-page__selection-controls > button,
+    .projects-page__selection-actions > button {
+      @apply flex-[1_1_100%];
+    }
+
+  }
+
+
+  .projects-page__input,
+  .projects-page__select {
+    &:disabled { @apply cursor-not-allowed opacity-50; }
+  }
+
+  .projects-page__checkbox {
+    &:disabled { @apply cursor-not-allowed opacity-50; }
+  }
+
+  .projects-page__empty,
+  .projects-page__summary { @apply [overflow-wrap:anywhere]; }
+
+}
+

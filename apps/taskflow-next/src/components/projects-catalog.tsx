@@ -1,6 +1,6 @@
 'use client';
 
-import type { Project } from '@/app/project';
+import type { Project } from '@taskflow/contracts';
 import type { FormEvent } from 'react';
 import Link from "next/link";
 import {useAppDispatch, useAppSelector} from "@/store/hooks";

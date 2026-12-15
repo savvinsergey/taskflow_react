@@ -1,4 +1,4 @@
-import type {Project} from '@/app/project';
+import type {Project} from '@taskflow/contracts';
 
 interface GetProjectsArgs {
   search?: string;

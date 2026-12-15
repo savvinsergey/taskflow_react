@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import {Project} from "@/app/project";
+import {Project} from "@taskflow/contracts";
 
 export interface ProjectSelectionState {
   selectedIds: Project['id'][];

@@ -1,0 +1,20 @@
+@reference "../../../../styles.css";
+@layer components {
+  .project-status-badge {
+    @apply inline-flex items-center font-semibold whitespace-nowrap text-xs gap-1.5 py-1 px-2.5 rounded-[999px];
+  }
+
+  .project-status-badge::before {
+    @apply [content:""] w-1.5 h-1.5 rounded-[50%] bg-[currentColor];
+  }
+
+  .project-status-badge--active {
+    @apply text-[var(--success-text)] bg-[var(--success-bg)];
+  }
+
+  .project-status-badge--archived {
+    @apply text-[var(--neutral-text)] bg-[var(--neutral-bg)];
+  }
+
+}
+

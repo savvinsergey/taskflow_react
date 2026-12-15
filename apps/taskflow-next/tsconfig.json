@@ -23,11 +23,16 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@taskflow/contracts": [
+        "../../packages/contracts/src/index.ts"
       ]
     },
     "outDir": "dist",
-    "rootDir": "src",
-    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo",
+    "composite": false,
+    "declarationMap": false,
+    "rootDir": "../.."
   },
   "include": [
     "src/**/*.ts",
@@ -51,5 +56,10 @@
     "eslint.config.js",
     "eslint.config.cjs",
     "eslint.config.mjs"
+  ],
+  "references": [
+    {
+      "path": "../../packages/contracts"
+    }
   ]
 }

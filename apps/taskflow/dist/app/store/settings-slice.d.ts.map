@@ -1,0 +1,1 @@
+{"version":3,"file":"settings-slice.d.ts","sourceRoot":"","sources":["../../../src/app/store/settings-slice.ts"],"names":[],"mappings":"AAGA,MAAM,MAAM,KAAK,GAAG,OAAO,GAAG,MAAM,CAAC;AAErC,MAAM,WAAW,aAAa;IAC5B,KAAK,EAAE,KAAK,CAAC;CACd;AAoBD,eAAO,MAAQ,YAAY,mFAAE,QAAQ,iFAA0B,CAAC;AAChE,eAAO,MAAM,eAAe,wCAAwB,CAAC"}

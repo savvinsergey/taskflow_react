@@ -1,4 +1,4 @@
-import type { Project } from '../app/project';
+import type { Project } from '../entities/project';
 import { projects as initialProjects } from '../app/projects.mock';
 
 let projects: Project[] = structuredClone(initialProjects);
@@ -16,12 +16,16 @@ export function resetProjectsDb(): void {
 }
 
 export function createProject(name: Project['name'], description: Project['description']): Project {
+  const now = new Date().toISOString();
   const project: Project = {
     id: crypto.randomUUID(),
     name: name.trim(),
     description: description.trim(),
     status: 'active',
     tasksCount: 0,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
   };
 
   projects = [...projects, project];
@@ -34,7 +38,12 @@ export function updateProject(id: Project['id'], changes: ProjectChanges): Proje
 
   if (!current) return undefined;
 
-  const updated: Project = { ...current, ...changes };
+  const updated: Project = {
+    ...current,
+    ...changes,
+    version: current.version + 1,
+    updatedAt: new Date().toISOString(),
+  };
 
   projects = projects.map((project) =>
     project.id === id ? updated : project

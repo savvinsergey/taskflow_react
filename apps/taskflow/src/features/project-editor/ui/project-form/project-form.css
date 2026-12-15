@@ -1,0 +1,88 @@
+@reference "../../../../styles.css";
+@layer components {
+  .project-form {
+    @apply bg-[var(--surface-bg)] p-7 border border-[var(--border-color)] rounded-[18px] shadow-[0_8px_28px_var(--form-shadow)];
+  }
+
+  .project-form__heading {
+    @apply mb-1.5 text-[22px] tracking-[-0.5px];
+  }
+
+  .project-form__hint {
+    @apply text-sm text-[var(--text-secondary)] mb-6;
+  }
+
+  .project-form__field {
+    @apply grid gap-2 mb-5;
+  }
+
+  .project-form__label {
+    @apply font-semibold text-sm;
+  }
+
+  .project-form__input {
+    @apply w-full text-[var(--text-primary)] py-3 px-3.5 border border-[var(--input-border)] rounded-[10px] bg-[var(--input-bg)] [transition:border-color_150ms];
+  }
+
+  .project-form__input::placeholder {
+    @apply text-[var(--placeholder-color)];
+  }
+
+  .project-form__input:focus {
+    @apply border-[var(--focus-color)];
+  }
+
+  .project-form__input[aria-invalid=true] {
+    @apply border-[var(--error-border)];
+  }
+
+  .project-form__textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  .project-form__error {
+    @apply text-[var(--danger-text)] text-[13px];
+  }
+
+  .project-form__actions {
+    @apply flex justify-end flex-wrap gap-2.5 mt-6;
+  }
+
+  @media (max-width: 600px) {
+    .project-form {
+      @apply p-5;
+    }
+
+  }
+
+
+  .project-form__error--server {
+    @apply my-4 rounded-xl border border-[var(--error-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm [overflow-wrap:anywhere];
+  }
+
+  .project-form__input {
+    &:disabled {
+      @apply cursor-not-allowed bg-[var(--secondary-bg)] text-[var(--text-secondary)] opacity-75;
+    }
+  }
+
+  .project-form__spinner {
+    @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none;
+  }
+
+
+  .project-form__heading { @apply font-semibold; }
+
+  .project-form__error { @apply [overflow-wrap:anywhere]; }
+
+  .project-form__input {
+    &:focus-visible { @apply outline-2 outline-offset-2 outline-[var(--focus-color)]; }
+    &[aria-invalid='true']:focus-visible { @apply outline-[var(--error-border)]; }
+  }
+
+  @media (max-width: 420px) {
+    .project-form__actions > .button { @apply w-full; }
+  }
+
+}
+

@@ -1,4 +1,4 @@
-import {Project} from "../project";
+import type { Project } from '../../entities/project';
 
 export type LoadingStatus = 'idle' | 'loading' | 'success' | 'error';
 
