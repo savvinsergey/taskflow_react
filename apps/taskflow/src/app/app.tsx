@@ -6,9 +6,10 @@ import {useEffect} from "react";
 import {Button} from "../shared/ui/Button";
 import {useAppSelector} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
-
+import {useDispatch} from "react-redux";
 
 export function App() {
+  const dispatch = useDispatch();
   const theme = useAppSelector(
     (state) => state.settings.theme
   );
@@ -28,7 +29,7 @@ export function App() {
       title="TaskFlow"
       subtitle="Управление проектами"
       actions={
-        <Button onClick={() => themeToggled()}>
+        <Button onClick={() => dispatch(themeToggled())}>
           Изменить тему
         </Button>
       }>

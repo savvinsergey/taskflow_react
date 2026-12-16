@@ -1,1 +1,0 @@
-{"version":3,"file":"project-status-badge.d.ts","sourceRoot":"","sources":["../../../../src/app/ProjectsPage/ProjectStatusBadge/project-status-badge.tsx"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,MAAM,qBAAqB,CAAC;AACnD,OAAO,4BAA4B,CAAC;AAEpC,UAAU,uBAAuB;IAC/B,MAAM,EAAE,OAAO,CAAC,QAAQ,CAAC,CAAC;CAC3B;AAED,wBAAgB,kBAAkB,CAAC,EAAE,MAAM,EAAE,EAAE,uBAAuB,+BAarE"}

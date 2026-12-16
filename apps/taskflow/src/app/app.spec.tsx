@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import {render, screen, waitFor} from '@testing-library/react';
-import { expect, it } from 'vitest';
+import {act, render, screen, waitFor} from '@testing-library/react';
+import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import App from './app';
 import userEvent from "@testing-library/user-event";
 import {makeStore} from "./store/store";
@@ -12,6 +12,45 @@ import {massArchiveProjects} from "../mocks/projects-db";
 import { projectsApi } from '../entities/project';
 
 describe('App', () => {
+  let resizeGrid: (width: number) => void;
+
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(element: Element) {
+        if (element.classList.contains('projects-page__grid-content')) {
+          resizeGrid = (width) => this.callback(
+            [{ target: element, contentRect: new DOMRect(0, 0, width, 700) } as ResizeObserverEntry],
+            this
+          );
+        }
+      }
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(700);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('projects-page__grid') ? 700 : 280;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('перегруппировывает карточки при изменении ширины сетки', async () => {
+    const { container } = render(<Provider store={makeStore()}><App /></Provider>);
+    await screen.findByRole('heading', { name: 'Website redesign' });
+    const resize = resizeGrid;
+    for (const [width, columns] of [[992, 3], [991, 2], [655, 1], [656, 2]]) {
+      act(() => resize(width));
+      const row = container.querySelector<HTMLElement>('.projects-page__grid-row');
+      expect(row?.style.gridTemplateColumns).toContain('repeat(' + columns + ',');
+      expect(row?.children).toHaveLength(Math.min(columns, 2));
+    }
+  });
+
   it('should render successfully', () => {
     const { baseElement } = render(
       <Provider store={makeStore()}>

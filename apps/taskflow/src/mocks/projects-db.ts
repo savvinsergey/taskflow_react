@@ -1,7 +1,15 @@
 import type { Project } from '../entities/project';
 import { projects as initialProjects } from '../app/projects.mock';
+import { generateProjects } from './generate-projects';
 
-let projects: Project[] = structuredClone(initialProjects);
+const seedProjects =
+  import.meta.env.DEV &&
+  !import.meta.env.TEST &&
+  import.meta.env.VITE_LARGE_DATASET === 'enabled'
+    ? generateProjects(1000)
+    : initialProjects;
+
+let projects: Project[] = structuredClone(seedProjects);
 
 export type ProjectChanges = Partial<
   Pick<Project, 'name' | 'description' | 'status'>
@@ -12,7 +20,7 @@ export function getProjectsSnapshot(): Project[] {
 }
 
 export function resetProjectsDb(): void {
-  projects = structuredClone(initialProjects);
+  projects = structuredClone(seedProjects);
 }
 
 export function createProject(name: Project['name'], description: Project['description']): Project {

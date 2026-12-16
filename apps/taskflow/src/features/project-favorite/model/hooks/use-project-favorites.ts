@@ -1,6 +1,7 @@
 import {useLocalStorage} from "../../../../shared/lib/hooks";
 import type { Project } from '../../../../entities/project';
 import {favoriteIdsSchema} from "../favorite-ids.schema";
+import {useCallback} from "react";
 
 export interface UseProjectFavoritesResult {
   favoriteIds: Project['id'][];
@@ -16,21 +17,21 @@ export function useProjectFavorites(): UseProjectFavoritesResult {
     STORAGE_KEY, [], favoriteIdsSchema
   );
 
-  const toggleFavorite = (id: Project['id']): void => {
+  const toggleFavorite = useCallback((id: Project['id']) => {
     setFavoriteIds((previous) =>
       previous.includes(id)
         ? previous.filter((projectId) => projectId !== id)
         : [...previous, id]
     );
-  }
+  }, [setFavoriteIds]);
 
-  const removeFavorite = (id: Project['id']): void => {
+  const removeFavorite = useCallback((id: Project['id']) => {
     setFavoriteIds((previous) =>
       previous.includes(id)
         ? previous.filter((projectId) => projectId !== id)
         : previous
     );
-  }
+  }, [setFavoriteIds])
 
   const isFavorite = (id: Project['id']): boolean => {
     return favoriteIds.includes(id);

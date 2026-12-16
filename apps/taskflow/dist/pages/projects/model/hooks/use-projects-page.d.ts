@@ -2,9 +2,9 @@ import { type Project } from '../../../../entities/project';
 export declare function useProjectsPage(): {
     query: {
         hasData: boolean;
-        error?: undefined | undefined;
         status: import("@reduxjs/toolkit/query").QueryStatus.uninitialized;
         data?: undefined | undefined;
+        error?: undefined | undefined;
         fulfilledTimeStamp?: undefined | undefined;
         originalArgs?: undefined | undefined;
         requestId?: undefined | undefined;
@@ -12,8 +12,8 @@ export declare function useProjectsPage(): {
         startedTimeStamp?: undefined | undefined;
         startedSeq?: number | undefined;
         ignoreDataUpToSeq?: number | undefined;
-        currentData?: Project[] | undefined;
         isLoading: false;
+        currentData?: Project[] | undefined;
         isFetching: false;
         isSuccess: false;
         isError: false;
@@ -21,8 +21,8 @@ export declare function useProjectsPage(): {
         refetch: () => import("@reduxjs/toolkit/query").QueryActionCreatorResult<import("@reduxjs/toolkit/query").QueryDefinition<import("../../../../entities/project/api/projects-api-slice").GetProjectsArgs, import("@reduxjs/toolkit/query").FetchBaseQueryFn, "Project", Project[], "projectsApi", unknown>>;
     } | {
         hasData: boolean;
-        error?: import("@reduxjs/toolkit/query").FetchBaseQueryError | import("@reduxjs/toolkit").SerializedError | undefined;
         status: import("@reduxjs/toolkit/query").QueryStatus;
+        error?: import("@reduxjs/toolkit/query").FetchBaseQueryError | import("@reduxjs/toolkit").SerializedError | undefined;
         fulfilledTimeStamp?: number | undefined;
         originalArgs?: import("../../../../entities/project/api/projects-api-slice").GetProjectsArgs | undefined;
         requestId?: string | undefined;
@@ -47,9 +47,9 @@ export declare function useProjectsPage(): {
         startedTimeStamp?: number | undefined;
         startedSeq?: number | undefined;
         ignoreDataUpToSeq?: number | undefined;
+        isLoading: false;
         currentData?: Project[] | undefined;
         isUninitialized: false;
-        isLoading: false;
         isError: false;
         isSuccess: true;
         isFetching: true;
@@ -66,8 +66,8 @@ export declare function useProjectsPage(): {
         startedTimeStamp?: number | undefined;
         startedSeq?: number | undefined;
         ignoreDataUpToSeq?: number | undefined;
-        isUninitialized: false;
         isLoading: false;
+        isUninitialized: false;
         isError: false;
         isSuccess: true;
         isFetching: false;
@@ -87,9 +87,9 @@ export declare function useProjectsPage(): {
         startedTimeStamp?: number | undefined;
         startedSeq?: number | undefined;
         ignoreDataUpToSeq?: number | undefined;
+        isLoading: false;
         currentData?: Project[] | undefined;
         isUninitialized: false;
-        isLoading: false;
         isFetching: false;
         isSuccess: false;
         isError: true;
@@ -113,7 +113,8 @@ export declare function useProjectsPage(): {
         search: string;
         setSearch: import("react").Dispatch<import("react").SetStateAction<string>>;
         sortOrder: import("./use-projects-filters").SortOrder;
-        setSortOrder: import("react").Dispatch<import("react").SetStateAction<import("./use-projects-filters").SortOrder>>;
+        changeSortOrder: (order: import("./use-projects-filters").SortOrder) => void;
+        isPending: boolean;
         statusFilter: import("./use-projects-filters").StatusFilter;
         setStatusFilter: import("react").Dispatch<import("react").SetStateAction<import("./use-projects-filters").StatusFilter>>;
         onlyFavorites: boolean;
@@ -121,6 +122,7 @@ export declare function useProjectsPage(): {
         visibleProjects: Project[];
         summary: string;
         emptyMessage: string;
+        isSearchPending: boolean;
     };
     actions: {
         actionError: string | null;
@@ -128,6 +130,7 @@ export declare function useProjectsPage(): {
         isActionPending: boolean;
         deleteProject: (id: Project["id"]) => Promise<void>;
         archiveProjects: (ids: Project["id"][]) => Promise<void>;
+        archiveProject: (id: Project["id"]) => Promise<void>;
         restoreProject: (id: Project["id"]) => Promise<void>;
     };
     selection: {

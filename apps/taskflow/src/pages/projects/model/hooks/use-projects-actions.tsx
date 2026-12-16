@@ -4,7 +4,7 @@ import {
   useDeleteProjectMutation,
   useUpdateProjectMutation
 } from '../../../../entities/project';
-import {useState} from "react";
+import {useCallback, useState} from "react";
 import {useDispatch} from "react-redux";
 import {visibleProjectsDeselected} from "../../../../features/project-selection";
 
@@ -58,44 +58,55 @@ export function useProjectsActions({
     restoreState.isLoading ||
     updatingId !== undefined;
 
-  const deleteProject = async (id: Project['id']): Promise<void> => {
-    setActionError(null);
+  const deleteProject = useCallback(
+    async (id: Project['id']): Promise<void> => {
+      setActionError(null);
 
-    try {
-      await triggerDelete(id).unwrap();
-      removeFavorite(id);
+      try {
+        await triggerDelete(id).unwrap();
+        removeFavorite(id);
 
-      dispatch(visibleProjectsDeselected([id]));
-    } catch {
-      setActionError('Не удалось удалить проект. Попробуйте ещё раз.');
-    }
-  }
+        dispatch(visibleProjectsDeselected([id]));
+      } catch {
+        setActionError('Не удалось удалить проект. Попробуйте ещё раз.');
+      }
+    }, [triggerDelete, removeFavorite, dispatch]
+  )
 
-  const restoreProject = async (id: Project['id']): Promise<void> => {
-    setActionError(null);
+  const restoreProject = useCallback(
+    async (id: Project['id']): Promise<void> => {
+      setActionError(null);
 
-    try {
-      await triggerRestore({ id, changes: { status: 'active' }}).unwrap();
+      try {
+        await triggerRestore({ id, changes: { status: 'active' }}).unwrap();
 
-      dispatch(visibleProjectsDeselected([id]));
-    } catch {
-      setActionError('Не удалось восстановить проект. Попробуйте ещё раз.');
-    }
-  }
+        dispatch(visibleProjectsDeselected([id]));
+      } catch {
+        setActionError('Не удалось восстановить проект. Попробуйте ещё раз.');
+      }
+    }, [triggerRestore, dispatch]
+  )
 
-  const archiveProjects = async (ids: Project['id'][]) => {
-    if (!ids.length) return;
+  const archiveProjects = useCallback(
+    async (ids: Project['id'][]) => {
+      if (!ids.length) return;
 
-    setActionError(null);
+      setActionError(null);
 
-    try {
-      await triggerArchive(ids).unwrap();
+      try {
+        await triggerArchive(ids).unwrap();
 
-      dispatch(visibleProjectsDeselected(ids));
-    } catch {
-      setActionError('Не удалось архивировать выбранные проекты. Попробуйте ещё раз.');
-    }
-  }
+        dispatch(visibleProjectsDeselected(ids));
+      } catch {
+        setActionError('Не удалось архивировать выбранные проекты. Попробуйте ещё раз.');
+      }
+    }, [triggerArchive, dispatch]
+  )
+
+  const archiveProject = useCallback(
+    (id: Project['id']) => archiveProjects([id]),
+    [archiveProjects]
+  );
 
   return {
     actionError,
@@ -103,6 +114,7 @@ export function useProjectsActions({
     isActionPending,
     deleteProject,
     archiveProjects,
+    archiveProject,
     restoreProject,
   };
 }

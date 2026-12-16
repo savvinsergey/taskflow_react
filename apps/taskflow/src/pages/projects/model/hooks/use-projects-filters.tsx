@@ -1,6 +1,6 @@
+import { useProjectsWorker } from './use-projects-worker';
 import type { Project } from '../../../../entities/project';
-import {useState} from "react";
-import {useDebouncedValue} from "../../../../shared/lib/hooks";
+import {useDeferredValue, useMemo, useState, useTransition} from "react";
 
 interface UseProjectsFiltersParams {
   projects: Project[];
@@ -31,42 +31,51 @@ export function useProjectsFilters({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
   const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
 
-  const debouncedSearch = useDebouncedValue(search, 300);
-  const normalizedSearch = debouncedSearch.trim().toLowerCase();
+  const [isPending, startTransition] = useTransition();
+  const deferredSearch = useDeferredValue(search);
 
-  const statusFilteredProjects = projects.filter(
-    (project) => statusFilter === 'all' || project.status === statusFilter
+  const projectsById = useMemo(
+    () => new Map(projects.map(project => [project.id, project])),
+    [projects]
   );
-  const favoriteFilteredProjects = statusFilteredProjects.filter(
-    (project) => !onlyFavorites || favoriteIds.includes(project.id)
-  );
-  const visibleProjects = favoriteFilteredProjects
-    .filter((project) =>
-      project.name.toLowerCase().includes(normalizedSearch)
-    )
-    .sort(
-      (a, b) =>
-        sortOrder === 'asc'
-          ? a.name.localeCompare(b.name)
-          : b.name.localeCompare(a.name)
-    );
+  const { visibleIds, statusCount, favoriteCount, isProcessing } =
+    useProjectsWorker(projectsById, {
+      search: deferredSearch,
+      status: statusFilter,
+      sortOrder,
+      onlyFavorites,
+      favoriteIds,
+    });
 
-  const summary =
-    normalizedSearch || onlyFavorites
+  const isSearchPending = search !== deferredSearch || isProcessing;
+  const visibleProjects = useMemo(
+    () => visibleIds.map(id => projectsById.get(id)).filter(project => project !== undefined),
+    [visibleIds, projectsById]
+  );
+
+  const summary = isSearchPending ? 'Обновляем список…' :
+    deferredSearch.trim() || onlyFavorites
       ? `Найдено: ${visibleProjects.length}`
-      : `${countLabels[statusFilter]}: ${statusFilteredProjects.length}`;
+      : `${countLabels[statusFilter]}: ${statusCount}`;
 
-  const emptyMessage = statusFilteredProjects.length === 0
+  const emptyMessage = isSearchPending ? summary : statusCount === 0
     ? emptyMessages[statusFilter]
-    : onlyFavorites && favoriteFilteredProjects.length === 0
+    : onlyFavorites && favoriteCount === 0
       ? 'В избранном нет проектов с выбранным статусом'
       : 'По вашему запросу ничего не найдено';
+
+  const changeSortOrder = (order: SortOrder): void => {
+    startTransition(() => {
+      setSortOrder(order);
+    });
+  }
 
   return {
     search,
     setSearch,
     sortOrder,
-    setSortOrder,
+    changeSortOrder,
+    isPending,
     statusFilter,
     setStatusFilter,
     onlyFavorites,
@@ -74,5 +83,6 @@ export function useProjectsFilters({
     visibleProjects,
     summary,
     emptyMessage,
+    isSearchPending,
   };
 }

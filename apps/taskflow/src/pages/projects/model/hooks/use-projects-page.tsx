@@ -13,12 +13,15 @@ import {
   visibleProjectsDeselected,
   visibleProjectsSelected
 } from "../../../../features/project-selection";
+import {useCallback} from "react";
+
+const EMPTY_PROJECTS: Project[] = [];
 
 export function useProjectsPage() {
   const dispatch = useDispatch();
 
   const query = useGetProjectsQuery({ search: '' });
-  const projects = query.currentData ?? [];
+  const projects = query.currentData ?? EMPTY_PROJECTS;
   const hasData = query.currentData !== undefined;
 
   const editor = useProjectEditor();
@@ -67,9 +70,11 @@ export function useProjectsPage() {
       selectedIdsSet.has(project.id)
     );
 
-  const toggleSelection = (projectId: Project['id']) => {
-    dispatch(projectSelectionToggled(projectId));
-  }
+  const toggleSelection = useCallback(
+    (projectId: Project['id']) => {
+      dispatch(projectSelectionToggled(projectId));
+    }, [dispatch]
+  )
 
   const toggleAllVisible = () => {
     const allVisibleProjectsIds = filters.visibleProjects

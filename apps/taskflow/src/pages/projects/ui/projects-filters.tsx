@@ -3,7 +3,7 @@ import type { useProjectsFilters } from '../model/hooks/use-projects-filters';
 type ProjectsFiltersProps = Pick<
   ReturnType<typeof useProjectsFilters>,
   | 'search' | 'setSearch'
-  | 'sortOrder' | 'setSortOrder'
+  | 'sortOrder' | 'changeSortOrder' | 'isPending'
   | 'statusFilter' | 'setStatusFilter'
   | 'onlyFavorites' | 'setOnlyFavorites'
 >;
@@ -11,6 +11,9 @@ type ProjectsFiltersProps = Pick<
 export function ProjectsFilters({ filters }: { filters: ProjectsFiltersProps }) {
   return (
     <div className="projects-page__filters">
+      {filters.isPending && (
+        <span role="status">Обновляем сортировку…</span>
+      )}
       <div className="projects-page__search-field">
         <label htmlFor="project-search" className="projects-page__label">
           Поиск проектов
@@ -34,7 +37,7 @@ export function ProjectsFilters({ filters }: { filters: ProjectsFiltersProps }) 
             const value = event.target.value;
 
             if (value === 'asc' || value === 'desc') {
-              filters.setSortOrder(value);
+              filters.changeSortOrder(value);
             }
           }}
         >

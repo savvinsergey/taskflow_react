@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import {useCallback, useState} from 'react';
 
 import {
   useCreateProjectMutation,
@@ -27,22 +27,22 @@ export function useProjectEditor() {
     ? updateState.originalArgs?.id
     : undefined;
 
-  function openCreate(): void {
+  const openCreate = (): void => {
     setSaveError(null);
     setEditor({ mode: 'create' });
   }
 
-  function openEdit(projectId: Project['id']): void {
+  const openEdit = useCallback((projectId: Project['id']) => {
     setSaveError(null);
     setEditor({ mode: 'edit', projectId });
-  }
+  }, [setEditor])
 
-  function close(): void {
+  const close = (): void => {
     setSaveError(null);
     setEditor(null);
   }
 
-  async function save(values: ProjectFormValues): Promise<ProjectSaveResult> {
+  const save = async (values: ProjectFormValues): Promise<ProjectSaveResult> => {
     if (!editor || isSubmitting) {
       return { success: false };
     }

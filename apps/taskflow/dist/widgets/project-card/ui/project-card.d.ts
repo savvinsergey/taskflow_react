@@ -12,6 +12,6 @@ interface ProjectCardProps {
     onRestore: (id: Project['id']) => void;
     onEdit: (id: Project['id']) => void;
 }
-export declare function ProjectCard({ project, isFavorite, isSelected, isBusy, onDelete, onArchive, onRestore, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps): import("react").JSX.Element;
+export declare const ProjectCard: import("react").MemoExoticComponent<({ project, isFavorite, isSelected, isBusy, onDelete, onArchive, onRestore, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) => import("react").JSX.Element>;
 export {};
 //# sourceMappingURL=project-card.d.ts.map

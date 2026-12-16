@@ -7,7 +7,6 @@ export interface SettingsState {
   theme: Theme;
 }
 
-
 const initialState: SettingsState = {
   theme: 'light',
 };

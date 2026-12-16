@@ -9,6 +9,7 @@ export declare function useProjectsActions({ removeFavorite, updatingId, }: UseP
     isActionPending: boolean;
     deleteProject: (id: Project["id"]) => Promise<void>;
     archiveProjects: (ids: Project["id"][]) => Promise<void>;
+    archiveProject: (id: Project["id"]) => Promise<void>;
     restoreProject: (id: Project["id"]) => Promise<void>;
 };
 export {};

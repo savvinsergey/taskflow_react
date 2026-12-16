@@ -13,7 +13,15 @@
   }
 
   .projects-page__grid {
-    @apply grid gap-5 grid-cols-[repeat(auto-fit,_minmax(min(100%,_320px),_1fr))];
+    @apply h-[70vh] min-w-0 overflow-auto p-1;
+  }
+
+  .projects-page__grid-content {
+    @apply relative;
+  }
+
+  .projects-page__grid-row {
+    @apply absolute top-0 left-0 grid w-full;
   }
 
   .projects-page__empty {

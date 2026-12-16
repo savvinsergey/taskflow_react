@@ -9,7 +9,8 @@ export declare function useProjectsFilters({ projects, favoriteIds, }: UseProjec
     search: string;
     setSearch: import("react").Dispatch<import("react").SetStateAction<string>>;
     sortOrder: SortOrder;
-    setSortOrder: import("react").Dispatch<import("react").SetStateAction<SortOrder>>;
+    changeSortOrder: (order: SortOrder) => void;
+    isPending: boolean;
     statusFilter: StatusFilter;
     setStatusFilter: import("react").Dispatch<import("react").SetStateAction<StatusFilter>>;
     onlyFavorites: boolean;
@@ -17,6 +18,7 @@ export declare function useProjectsFilters({ projects, favoriteIds, }: UseProjec
     visibleProjects: Project[];
     summary: string;
     emptyMessage: string;
+    isSearchPending: boolean;
 };
 export {};
 //# sourceMappingURL=use-projects-filters.d.ts.map
