@@ -39,7 +39,7 @@ export function useProjectsFilters({
     [projects]
   );
   const { visibleIds, statusCount, favoriteCount, isProcessing } =
-    useProjectsWorker(projectsById, {
+    useProjectsWorker(projects, {
       search: deferredSearch,
       status: statusFilter,
       sortOrder,

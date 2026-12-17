@@ -45,9 +45,5 @@
     "src/**/*.ts",
     "src/**/*.tsx"
   ],
-  "references": [
-    {
-      "path": "../../packages/contracts/tsconfig.lib.json"
-    }
-  ]
+  "references": []
 }

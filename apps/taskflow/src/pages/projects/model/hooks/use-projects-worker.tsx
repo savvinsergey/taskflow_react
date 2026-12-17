@@ -11,37 +11,11 @@ import { filterProjects } from '../workers/filter-projects';
 
 const EMPTY_IDS: Project['id'][] = [];
 
-type ProjectsById = ReadonlyMap<Project['id'], Project>;
-
-function syncProjects(worker: Worker, previous: ProjectsById | null, current: ProjectsById) {
-  if (!previous) {
-    worker.postMessage({ type: 'INIT', projects: [...current.values()] } satisfies WorkerRequest);
-    return;
-  }
-
-  const upserts: Project[] = [];
-  const deletedIds: Project['id'][] = [];
-  for (const [id, project] of current) {
-    const prev = previous.get(id);
-    // Optimistic archiving and rollback can change status before the server bumps version.
-    if (!prev || prev.version !== project.version || prev.status !== project.status) {
-      upserts.push(project);
-    }
-  }
-  for (const id of previous.keys()) {
-    if (!current.has(id)) deletedIds.push(id);
-  }
-  if (upserts.length || deletedIds.length) {
-    worker.postMessage({ type: 'PATCH', upserts, deletedIds } satisfies WorkerRequest);
-  }
-}
-
 export function useProjectsWorker(
-  projects: ProjectsById,
+  projects: Project[],
   filters: ProjectsFilter
 ) {
   const workerRef = useRef<Worker | null>(null);
-  const synced = useRef<ProjectsById | null>(null);
   const requestIdRef = useRef(0);
 
   const [fallback, setFallback] = useState(typeof Worker === 'undefined');
@@ -70,7 +44,6 @@ export function useProjectsWorker(
       worker.onerror = worker.onmessageerror = () => setFallback(true);
 
       return () => {
-        synced.current = null;
         worker.terminate();
         workerRef.current = null;
       };
@@ -79,6 +52,14 @@ export function useProjectsWorker(
       return;
     }
   }, [fallback]);
+
+  useEffect(() => {
+    try {
+      workerRef.current?.postMessage({ type: 'INIT', projects } satisfies WorkerRequest);
+    } catch {
+      setFallback(true);
+    }
+  }, [projects]);
 
   useEffect(() => {
     const worker = workerRef.current;
@@ -90,10 +71,6 @@ export function useProjectsWorker(
     };
 
     try {
-      if (synced.current !== request.projects) {
-        syncProjects(worker, synced.current, request.projects);
-        synced.current = request.projects;
-      }
       worker.postMessage({
         type: 'FILTER', requestId, filters: request.filters,
       } satisfies WorkerRequest);
@@ -105,7 +82,7 @@ export function useProjectsWorker(
   }, [request]);
 
   const local = useMemo(
-    () => fallback ? filterProjects(request.projects.values(), request.filters) : null,
+    () => fallback ? filterProjects(request.projects, request.filters) : null,
     [fallback, request]
   );
   const data: ProjectsFilterResult | undefined = local ?? result?.data;

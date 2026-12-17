@@ -10,10 +10,6 @@ export type WorkerRequest = {
     type: 'INIT';
     projects: Project[];
 } | {
-    type: 'PATCH';
-    upserts: Project[];
-    deletedIds: Project['id'][];
-} | {
     type: 'FILTER';
     requestId: number;
     filters: ProjectsFilter;

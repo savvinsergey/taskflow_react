@@ -1,0 +1,133 @@
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(0px, 2vw, 28px) 32px;
+  color: #182441;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.shell__header, .shell__brand, .shell__project, .shell__loading, .shell__alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shell__header {
+  justify-content: space-between;
+  min-height: 84px;
+  padding: 0 clamp(12px, 3vw, 36px);
+}
+
+.shell__brand {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -.04em;
+}
+
+.shell__selection {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shell__project {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #f2f1ff;
+  color: #483caa;
+}
+
+.shell__project span { color: #57667e; }
+.shell__project strong { min-width: 0; }
+
+.shell__loading, .shell__alert, .shell__skeleton {
+  margin: 0;
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 24px;
+  background: #f4f6fb;
+  font-weight: 500;
+}
+
+.shell__loading {
+  justify-content: center;
+  min-height: 180px;
+}
+
+.shell__loading::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 3px solid #dcd9fc;
+  border-top-color: #6156d8;
+  border-radius: 50%;
+  animation: shell-spin .8s linear infinite;
+}
+
+.shell__alert {
+  background: #fff4f4;
+  color: #982f40;
+  border: 1px solid #f5d0d6;
+}
+
+.shell__alert::before {
+  content: '!';
+  flex: none;
+  text-align: center;
+  width: 26px;
+  line-height: 26px;
+  border-radius: 50%;
+  background: #fbdce1;
+  font-weight: 700;
+}
+
+.shell__alert p { margin: 0; }
+.shell__retry {
+  margin-left: auto;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #5549c9;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell__retry:hover { background: #4136aa; }
+.shell__retry:focus-visible { outline: 3px solid #6156d8; outline-offset: 3px; }
+
+.shell__placeholders {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+  animation: shell-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.shell__placeholders span, .shell__placeholders::after {
+  height: 120px;
+  border-radius: 18px;
+  background: #e1e6f2;
+}
+
+.shell__placeholders::after {
+  content: '';
+  grid-column: 1 / -1;
+  height: 320px;
+}
+
+@keyframes shell-spin { to { transform: rotate(360deg); } }
+@keyframes shell-pulse { to { opacity: .5; } }
+
+@media (max-width: 700px) {
+  .shell__header { flex-direction: column; align-items: stretch; min-height: 0; padding: 16px 12px; }
+  .shell__selection:empty { display: none; }
+  .shell__alert { flex-wrap: wrap; }
+  .shell__alert p { flex: 1; }
+  .shell__retry { width: 100%; }
+  .shell__placeholders { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__loading::before, .shell__placeholders { animation: none; }
+}

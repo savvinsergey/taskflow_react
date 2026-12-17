@@ -25,7 +25,7 @@ const common_1 = __webpack_require__(1);
 const app_controller_1 = __webpack_require__(5);
 const app_service_1 = __webpack_require__(6);
 const config_1 = __webpack_require__(7);
-const projects_module_1 = __webpack_require__(8);
+const projects_module_1 = __webpack_require__(39);
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -104,12 +104,943 @@ exports.AppService = AppService = tslib_1.__decorate([
 
 /***/ }),
 /* 7 */
-/***/ ((module) => {
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
-module.exports = require("@nestjs/config");
+
+function __export(m) {
+    for (var p in m) if (!exports.hasOwnProperty(p)) exports[p] = m[p];
+}
+exports.__esModule = true;
+__export(__webpack_require__(8));
+
 
 /***/ }),
 /* 8 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(9), exports);
+__exportStar(__webpack_require__(10), exports);
+__exportStar(__webpack_require__(18), exports);
+__exportStar(__webpack_require__(28), exports);
+__exportStar(__webpack_require__(33), exports);
+__exportStar(__webpack_require__(35), exports);
+
+
+/***/ }),
+/* 9 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConditionalModule = void 0;
+const common_1 = __webpack_require__(1);
+const config_module_1 = __webpack_require__(10);
+/**
+ * Same logic as in `@nestjs/core` package.
+ * @param instance The instance which should get the name from
+ * @returns The name of an instance or `undefined`
+ */
+const getInstanceName = (instance) => {
+    if (instance?.forwardRef) {
+        return instance.forwardRef()?.name;
+    }
+    if (instance.module) {
+        return instance.module?.name;
+    }
+    return instance.name;
+};
+/**
+ * @publicApi
+ */
+class ConditionalModule {
+    /**
+     * @publicApi
+     */
+    static async registerWhen(module, condition, options) {
+        const { timeout = 5000, debug = true } = options ?? {};
+        const moduleName = getInstanceName(module) || module.toString();
+        const timer = setTimeout(() => {
+            throw new Error(`Nest was not able to resolve the config variables within ${timeout} milliseconds. Bause of this, the ConditionalModule was not able to determine if ${moduleName} should be registered or not`);
+        }, timeout);
+        timer.unref();
+        const returnModule = { module: ConditionalModule, imports: [], exports: [] };
+        if (typeof condition === 'string') {
+            const key = condition;
+            condition = env => {
+                return env[key]?.toLowerCase() !== 'false';
+            };
+        }
+        await config_module_1.ConfigModule.envVariablesLoaded;
+        clearTimeout(timer);
+        const evaluation = condition(process.env);
+        if (evaluation) {
+            returnModule.imports.push(module);
+            returnModule.exports.push(module);
+        }
+        else {
+            if (debug) {
+                common_1.Logger.debug(`${condition.toString()} evaluated to false. Skipping the registration of ${moduleName}`, ConditionalModule.name);
+            }
+        }
+        return returnModule;
+    }
+}
+exports.ConditionalModule = ConditionalModule;
+
+
+/***/ }),
+/* 10 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+var ConfigModule_1;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConfigModule = void 0;
+const common_1 = __webpack_require__(1);
+const shared_utils_1 = __webpack_require__(11);
+const dotenv = __importStar(__webpack_require__(12));
+const dotenv_expand_1 = __webpack_require__(13);
+const fs = __importStar(__webpack_require__(14));
+const path_1 = __webpack_require__(15);
+const config_host_module_1 = __webpack_require__(16);
+const config_constants_1 = __webpack_require__(17);
+const config_service_1 = __webpack_require__(18);
+const create_config_factory_util_1 = __webpack_require__(23);
+const get_registration_token_util_1 = __webpack_require__(26);
+const merge_configs_util_1 = __webpack_require__(27);
+/**
+ * @publicApi
+ */
+let ConfigModule = ConfigModule_1 = class ConfigModule {
+    /**
+     * This promise resolves when "dotenv" completes loading environment variables.
+     * When "ignoreEnvFile" is set to true, then it will resolve immediately after the
+     * "ConfigModule#forRoot" method is called.
+     */
+    static get envVariablesLoaded() {
+        return this._envVariablesLoaded;
+    }
+    /**
+     * Loads environment variables based on the "ignoreEnvFile" flag and "envFilePath" value.
+     * Additionally, registers custom configurations globally.
+     * @param options
+     */
+    static async forRoot(options = {}) {
+        const envFilePaths = Array.isArray(options.envFilePath)
+            ? options.envFilePath
+            : [options.envFilePath || (0, path_1.resolve)(process.cwd(), '.env')];
+        let validatedEnvConfig = undefined;
+        let config = options.ignoreEnvFile
+            ? {}
+            : this.loadEnvFile(envFilePaths, options);
+        if (!options.ignoreEnvVars && options.validatePredefined !== false) {
+            config = {
+                ...config,
+                ...process.env,
+            };
+        }
+        if (options.validate) {
+            const validatedConfig = options.validate(config);
+            validatedEnvConfig = validatedConfig;
+            this.assignVariablesToProcess(validatedConfig);
+        }
+        else if (options.validationSchema) {
+            const validationOptions = this.getSchemaValidationOptions(options);
+            const { error, value: validatedConfig } = options.validationSchema.validate(config, validationOptions);
+            if (error) {
+                throw new Error(`Config validation error: ${error.message}`);
+            }
+            validatedEnvConfig = validatedConfig;
+            this.assignVariablesToProcess(validatedConfig);
+        }
+        else {
+            this.assignVariablesToProcess(config);
+        }
+        const isConfigToLoad = options.load && options.load.length;
+        const configFactory = await Promise.all(options.load || []);
+        const providers = configFactory
+            .map(factory => (0, create_config_factory_util_1.createConfigProvider)(factory))
+            .filter(item => item);
+        const configProviderTokens = providers.map(item => item.provide);
+        const configServiceProvider = {
+            provide: config_service_1.ConfigService,
+            useFactory: (configService) => {
+                const untypedConfigService = configService;
+                if (options.cache) {
+                    untypedConfigService.isCacheEnabled = true;
+                }
+                if (options.skipProcessEnv) {
+                    untypedConfigService.skipProcessEnv = true;
+                }
+                configService.setEnvFilePaths(envFilePaths);
+                return configService;
+            },
+            inject: [config_constants_1.CONFIGURATION_SERVICE_TOKEN, ...configProviderTokens],
+        };
+        providers.push(configServiceProvider);
+        if (validatedEnvConfig) {
+            const validatedEnvConfigLoader = {
+                provide: config_constants_1.VALIDATED_ENV_LOADER,
+                useFactory: (host) => {
+                    host[config_constants_1.VALIDATED_ENV_PROPNAME] = validatedEnvConfig;
+                },
+                inject: [config_constants_1.CONFIGURATION_TOKEN],
+            };
+            providers.push(validatedEnvConfigLoader);
+        }
+        this.environmentVariablesLoadedSignal();
+        return {
+            module: ConfigModule_1,
+            global: options.isGlobal,
+            providers: isConfigToLoad
+                ? [
+                    ...providers,
+                    {
+                        provide: config_constants_1.CONFIGURATION_LOADER,
+                        useFactory: (host, ...configurations) => {
+                            configurations.forEach((item, index) => this.mergePartial(host, item, providers[index]));
+                        },
+                        inject: [config_constants_1.CONFIGURATION_TOKEN, ...configProviderTokens],
+                    },
+                ]
+                : providers,
+            exports: [config_service_1.ConfigService, ...configProviderTokens],
+        };
+    }
+    /**
+     * Registers configuration object (partial registration).
+     * @param config
+     */
+    static forFeature(config) {
+        const configProvider = (0, create_config_factory_util_1.createConfigProvider)(config);
+        const serviceProvider = {
+            provide: config_service_1.ConfigService,
+            useFactory: (configService) => configService,
+            inject: [config_constants_1.CONFIGURATION_SERVICE_TOKEN, configProvider.provide],
+        };
+        return {
+            module: ConfigModule_1,
+            providers: [
+                configProvider,
+                serviceProvider,
+                {
+                    provide: config_constants_1.CONFIGURATION_LOADER,
+                    useFactory: (host, partialConfig) => {
+                        this.mergePartial(host, partialConfig, configProvider);
+                    },
+                    inject: [config_constants_1.CONFIGURATION_TOKEN, configProvider.provide],
+                },
+            ],
+            exports: [config_service_1.ConfigService, configProvider.provide],
+        };
+    }
+    static loadEnvFile(envFilePaths, options) {
+        let config = {};
+        for (const envFilePath of envFilePaths) {
+            if (fs.existsSync(envFilePath)) {
+                config = Object.assign(dotenv.parse(fs.readFileSync(envFilePath)), config);
+                if (options.expandVariables) {
+                    const expandOptions = typeof options.expandVariables === 'object'
+                        ? options.expandVariables
+                        : {};
+                    config =
+                        (0, dotenv_expand_1.expand)({ ...expandOptions, parsed: config }).parsed || config;
+                }
+            }
+        }
+        return config;
+    }
+    static assignVariablesToProcess(config) {
+        if (!(0, shared_utils_1.isObject)(config)) {
+            return;
+        }
+        const keys = Object.keys(config).filter(key => !(key in process.env));
+        keys.forEach(key => {
+            const value = config[key];
+            if (typeof value === 'string') {
+                process.env[key] = value;
+            }
+            else if (typeof value === 'boolean' || typeof value === 'number') {
+                process.env[key] = `${value}`;
+            }
+        });
+    }
+    static mergePartial(host, item, provider) {
+        const factoryRef = provider.useFactory;
+        const token = (0, get_registration_token_util_1.getRegistrationToken)(factoryRef);
+        (0, merge_configs_util_1.mergeConfigObject)(host, item, token);
+    }
+    static getSchemaValidationOptions(options) {
+        if (options.validationOptions) {
+            if (typeof options.validationOptions.allowUnknown === 'undefined') {
+                options.validationOptions.allowUnknown = true;
+            }
+            return options.validationOptions;
+        }
+        return {
+            abortEarly: false,
+            allowUnknown: true,
+        };
+    }
+};
+exports.ConfigModule = ConfigModule;
+ConfigModule._envVariablesLoaded = new Promise(resolve => (ConfigModule_1.environmentVariablesLoadedSignal = resolve));
+exports.ConfigModule = ConfigModule = ConfigModule_1 = __decorate([
+    (0, common_1.Module)({
+        imports: [config_host_module_1.ConfigHostModule],
+        providers: [
+            {
+                provide: config_service_1.ConfigService,
+                useExisting: config_constants_1.CONFIGURATION_SERVICE_TOKEN,
+            },
+        ],
+        exports: [config_host_module_1.ConfigHostModule, config_service_1.ConfigService],
+    })
+], ConfigModule);
+
+
+/***/ }),
+/* 11 */
+/***/ ((module) => {
+
+module.exports = require("@nestjs/common/utils/shared.utils");
+
+/***/ }),
+/* 12 */
+/***/ ((module) => {
+
+module.exports = require("dotenv");
+
+/***/ }),
+/* 13 */
+/***/ ((module) => {
+
+module.exports = require("dotenv-expand");
+
+/***/ }),
+/* 14 */
+/***/ ((module) => {
+
+module.exports = require("fs");
+
+/***/ }),
+/* 15 */
+/***/ ((module) => {
+
+module.exports = require("path");
+
+/***/ }),
+/* 16 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConfigHostModule = void 0;
+const common_1 = __webpack_require__(1);
+const config_constants_1 = __webpack_require__(17);
+const config_service_1 = __webpack_require__(18);
+/**
+ * @publicApi
+ */
+let ConfigHostModule = class ConfigHostModule {
+};
+exports.ConfigHostModule = ConfigHostModule;
+exports.ConfigHostModule = ConfigHostModule = __decorate([
+    (0, common_1.Global)(),
+    (0, common_1.Module)({
+        providers: [
+            {
+                provide: config_constants_1.CONFIGURATION_TOKEN,
+                useFactory: () => ({}),
+            },
+            {
+                provide: config_constants_1.CONFIGURATION_SERVICE_TOKEN,
+                useClass: config_service_1.ConfigService,
+            },
+        ],
+        exports: [config_constants_1.CONFIGURATION_TOKEN, config_constants_1.CONFIGURATION_SERVICE_TOKEN],
+    })
+], ConfigHostModule);
+
+
+/***/ }),
+/* 17 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.AS_PROVIDER_METHOD_KEY = exports.VALIDATED_ENV_PROPNAME = exports.PARTIAL_CONFIGURATION_PROPNAME = exports.PARTIAL_CONFIGURATION_KEY = exports.VALIDATED_ENV_LOADER = exports.CONFIGURATION_LOADER = exports.CONFIGURATION_TOKEN = exports.CONFIGURATION_SERVICE_TOKEN = void 0;
+/**
+ * Injection tokens
+ */
+exports.CONFIGURATION_SERVICE_TOKEN = Symbol('CONFIG_SERVICE');
+exports.CONFIGURATION_TOKEN = 'CONFIGURATION_TOKEN';
+exports.CONFIGURATION_LOADER = 'CONFIGURATION_LOADER';
+exports.VALIDATED_ENV_LOADER = 'VALIDATED_ENV_LOADER';
+exports.PARTIAL_CONFIGURATION_KEY = 'PARTIAL_CONFIGURATION_KEY';
+exports.PARTIAL_CONFIGURATION_PROPNAME = 'KEY';
+exports.VALIDATED_ENV_PROPNAME = '_PROCESS_ENV_VALIDATED';
+exports.AS_PROVIDER_METHOD_KEY = 'asProvider';
+
+
+/***/ }),
+/* 18 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ConfigService = void 0;
+const common_1 = __webpack_require__(1);
+const shared_utils_1 = __webpack_require__(11);
+const dotenv = __importStar(__webpack_require__(12));
+const fs_1 = __importDefault(__webpack_require__(14));
+const get_1 = __importDefault(__webpack_require__(19));
+const has_1 = __importDefault(__webpack_require__(20));
+const set_1 = __importDefault(__webpack_require__(21));
+const rxjs_1 = __webpack_require__(22);
+const config_constants_1 = __webpack_require__(17);
+/**
+ * @publicApi
+ */
+let ConfigService = class ConfigService {
+    set isCacheEnabled(value) {
+        this._isCacheEnabled = value;
+    }
+    get isCacheEnabled() {
+        return this._isCacheEnabled;
+    }
+    set skipProcessEnv(value) {
+        this._skipProcessEnv = value;
+    }
+    get skipProcessEnv() {
+        return this._skipProcessEnv;
+    }
+    constructor(internalConfig = {}) {
+        this.internalConfig = internalConfig;
+        this.cache = {};
+        this._changes$ = new rxjs_1.Subject();
+        this._skipProcessEnv = false;
+        this._isCacheEnabled = false;
+        this.envFilePaths = [];
+    }
+    /**
+     * Returns a stream of configuration changes.
+     * Each event contains the attribute path, the old value and the new value.
+     */
+    get changes$() {
+        return this._changes$.asObservable();
+    }
+    /**
+     * Get a configuration value (either custom configuration or process environment variable)
+     * based on property path (you can use dot notation to traverse nested object, e.g. "database.host").
+     * It returns a default value if the key does not exist.
+     * @param propertyPath
+     * @param defaultValueOrOptions
+     */
+    get(propertyPath, defaultValueOrOptions, options) {
+        const internalValue = this.getFromInternalConfig(propertyPath);
+        if (!(0, shared_utils_1.isUndefined)(internalValue)) {
+            return internalValue;
+        }
+        const validatedEnvValue = this.getFromValidatedEnv(propertyPath);
+        if (!(0, shared_utils_1.isUndefined)(validatedEnvValue)) {
+            return validatedEnvValue;
+        }
+        const defaultValue = this.isGetOptionsObject(defaultValueOrOptions) &&
+            !options
+            ? undefined
+            : defaultValueOrOptions;
+        if (!this._skipProcessEnv) {
+            const processEnvValue = this.getFromProcessEnv(propertyPath, defaultValue);
+            if (!(0, shared_utils_1.isUndefined)(processEnvValue)) {
+                return processEnvValue;
+            }
+        }
+        return defaultValue;
+    }
+    /**
+     * Get a configuration value (either custom configuration or process environment variable)
+     * based on property path (you can use dot notation to traverse nested object, e.g. "database.host").
+     * It returns a default value if the key does not exist.
+     * If the default value is undefined an exception will be thrown.
+     * @param propertyPath
+     * @param defaultValueOrOptions
+     */
+    getOrThrow(propertyPath, defaultValueOrOptions, options) {
+        // @ts-expect-error Bypass method overloads
+        const value = this.get(propertyPath, defaultValueOrOptions, options);
+        if ((0, shared_utils_1.isUndefined)(value)) {
+            throw new TypeError(`Configuration key "${propertyPath.toString()}" does not exist`);
+        }
+        return value;
+    }
+    /**
+     * Sets a configuration value based on property path.
+     * @param propertyPath
+     * @param value
+     */
+    set(propertyPath, value) {
+        const oldValue = this.get(propertyPath);
+        (0, set_1.default)(this.internalConfig, propertyPath, value);
+        if (typeof propertyPath === 'string') {
+            process.env[propertyPath] = String(value);
+            this.updateInterpolatedEnv(propertyPath, String(value));
+        }
+        if (this.isCacheEnabled) {
+            this.setInCacheIfDefined(propertyPath, value);
+        }
+        this._changes$.next({
+            path: propertyPath,
+            oldValue,
+            newValue: value,
+        });
+    }
+    /**
+     * Sets env file paths from `config.module.ts` to parse.
+     * @param paths
+     */
+    setEnvFilePaths(paths) {
+        this.envFilePaths = paths;
+    }
+    getFromCache(propertyPath, defaultValue) {
+        const cachedValue = (0, get_1.default)(this.cache, propertyPath);
+        return (0, shared_utils_1.isUndefined)(cachedValue)
+            ? defaultValue
+            : cachedValue;
+    }
+    getFromValidatedEnv(propertyPath) {
+        const validatedEnvValue = (0, get_1.default)(this.internalConfig[config_constants_1.VALIDATED_ENV_PROPNAME], propertyPath);
+        return validatedEnvValue;
+    }
+    getFromProcessEnv(propertyPath, defaultValue) {
+        if (this.isCacheEnabled &&
+            (0, has_1.default)(this.cache, propertyPath)) {
+            const cachedValue = this.getFromCache(propertyPath, defaultValue);
+            return !(0, shared_utils_1.isUndefined)(cachedValue) ? cachedValue : defaultValue;
+        }
+        const processValue = (0, get_1.default)(process.env, propertyPath);
+        this.setInCacheIfDefined(propertyPath, processValue);
+        return processValue;
+    }
+    getFromInternalConfig(propertyPath) {
+        const internalValue = (0, get_1.default)(this.internalConfig, propertyPath);
+        return internalValue;
+    }
+    setInCacheIfDefined(propertyPath, value) {
+        if (typeof value === 'undefined') {
+            return;
+        }
+        (0, set_1.default)(this.cache, propertyPath, value);
+    }
+    isGetOptionsObject(options) {
+        return options && options?.infer && Object.keys(options).length === 1;
+    }
+    updateInterpolatedEnv(propertyPath, value) {
+        let config = {};
+        for (const envFilePath of this.envFilePaths) {
+            if (fs_1.default.existsSync(envFilePath)) {
+                config = Object.assign(dotenv.parse(fs_1.default.readFileSync(envFilePath)), config);
+            }
+        }
+        const regex = new RegExp(`\\$\\{?${propertyPath}\\}?`, 'g');
+        for (const [k, v] of Object.entries(config)) {
+            if (regex.test(v)) {
+                process.env[k] = v.replace(regex, value);
+            }
+        }
+    }
+};
+exports.ConfigService = ConfigService;
+exports.ConfigService = ConfigService = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Optional)()),
+    __param(0, (0, common_1.Inject)(config_constants_1.CONFIGURATION_TOKEN)),
+    __metadata("design:paramtypes", [Object])
+], ConfigService);
+
+
+/***/ }),
+/* 19 */
+/***/ ((module) => {
+
+module.exports = require("lodash/get");
+
+/***/ }),
+/* 20 */
+/***/ ((module) => {
+
+module.exports = require("lodash/has");
+
+/***/ }),
+/* 21 */
+/***/ ((module) => {
+
+module.exports = require("lodash/set");
+
+/***/ }),
+/* 22 */
+/***/ ((module) => {
+
+module.exports = require("rxjs");
+
+/***/ }),
+/* 23 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.createConfigProvider = createConfigProvider;
+const get_config_token_util_1 = __webpack_require__(24);
+const crypto_1 = __webpack_require__(25);
+/**
+ * @publicApi
+ */
+function createConfigProvider(factory) {
+    return {
+        provide: factory.KEY || (0, get_config_token_util_1.getConfigToken)((0, crypto_1.randomUUID)()),
+        useFactory: factory,
+        inject: [],
+    };
+}
+
+
+/***/ }),
+/* 24 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.getConfigToken = getConfigToken;
+/**
+ * @publicApi
+ */
+function getConfigToken(token) {
+    return `CONFIGURATION(${token.toString()})`;
+}
+
+
+/***/ }),
+/* 25 */
+/***/ ((module) => {
+
+module.exports = require("crypto");
+
+/***/ }),
+/* 26 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.getRegistrationToken = getRegistrationToken;
+const config_constants_1 = __webpack_require__(17);
+/**
+ * @publicApi
+ */
+function getRegistrationToken(config) {
+    return config[config_constants_1.PARTIAL_CONFIGURATION_KEY];
+}
+
+
+/***/ }),
+/* 27 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.mergeConfigObject = mergeConfigObject;
+const set_1 = __importDefault(__webpack_require__(21));
+/**
+ * @publicApi
+ */
+function mergeConfigObject(host, partial, token) {
+    if (token) {
+        (0, set_1.default)(host, token, partial);
+        return partial;
+    }
+    Object.assign(host, partial);
+}
+
+
+/***/ }),
+/* 28 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(29), exports);
+__exportStar(__webpack_require__(30), exports);
+__exportStar(__webpack_require__(31), exports);
+__exportStar(__webpack_require__(32), exports);
+
+
+/***/ }),
+/* 29 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 30 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 31 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 32 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 33 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(34), exports);
+__exportStar(__webpack_require__(24), exports);
+
+
+/***/ }),
+/* 34 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.registerAs = registerAs;
+const __1 = __webpack_require__(8);
+const config_constants_1 = __webpack_require__(17);
+const get_config_token_util_1 = __webpack_require__(24);
+/**
+ * @publicApi
+ *
+ * Registers the configuration object behind a specified token.
+ */
+function registerAs(token, configFactory) {
+    const defineProperty = (key, value) => {
+        Object.defineProperty(configFactory, key, {
+            configurable: false,
+            enumerable: false,
+            value,
+            writable: false,
+        });
+    };
+    defineProperty(config_constants_1.PARTIAL_CONFIGURATION_KEY, token);
+    defineProperty(config_constants_1.PARTIAL_CONFIGURATION_PROPNAME, (0, get_config_token_util_1.getConfigToken)(token));
+    defineProperty(config_constants_1.AS_PROVIDER_METHOD_KEY, () => ({
+        imports: [__1.ConfigModule.forFeature(configFactory)],
+        useFactory: (config) => config,
+        inject: [(0, get_config_token_util_1.getConfigToken)(token)],
+    }));
+    return configFactory;
+}
+
+
+/***/ }),
+/* 35 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(36), exports);
+__exportStar(__webpack_require__(37), exports);
+__exportStar(__webpack_require__(38), exports);
+
+
+/***/ }),
+/* 36 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 37 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 38 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 39 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -117,9 +1048,9 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsModule = void 0;
 const tslib_1 = __webpack_require__(4);
 const common_1 = __webpack_require__(1);
-const projects_service_1 = __webpack_require__(9);
-const prisma_module_1 = __webpack_require__(17);
-const projects_controller_1 = __webpack_require__(18);
+const projects_service_1 = __webpack_require__(40);
+const prisma_module_1 = __webpack_require__(48);
+const projects_controller_1 = __webpack_require__(49);
 let ProjectsModule = class ProjectsModule {
 };
 exports.ProjectsModule = ProjectsModule;
@@ -133,7 +1064,7 @@ exports.ProjectsModule = ProjectsModule = tslib_1.__decorate([
 
 
 /***/ }),
-/* 9 */
+/* 40 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -142,8 +1073,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsService = void 0;
 const tslib_1 = __webpack_require__(4);
 const common_1 = __webpack_require__(1);
-const prisma_service_1 = __webpack_require__(10);
-const client_1 = __webpack_require__(12);
+const prisma_service_1 = __webpack_require__(41);
+const client_1 = __webpack_require__(43);
 let ProjectsService = class ProjectsService {
     constructor(prisma) {
         this.prisma = prisma;
@@ -270,7 +1201,7 @@ exports.ProjectsService = ProjectsService = tslib_1.__decorate([
 
 
 /***/ }),
-/* 10 */
+/* 41 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -280,8 +1211,8 @@ exports.PrismaService = void 0;
 const tslib_1 = __webpack_require__(4);
 const common_1 = __webpack_require__(1);
 const config_1 = __webpack_require__(7);
-const adapter_pg_1 = __webpack_require__(11);
-const client_1 = __webpack_require__(12);
+const adapter_pg_1 = __webpack_require__(42);
+const client_1 = __webpack_require__(43);
 let PrismaService = class PrismaService extends client_1.PrismaClient {
     constructor(config) {
         const connectionString = config.getOrThrow('DATABASE_URL');
@@ -304,13 +1235,13 @@ exports.PrismaService = PrismaService = tslib_1.__decorate([
 
 
 /***/ }),
-/* 11 */
+/* 42 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/adapter-pg");
 
 /***/ }),
-/* 12 */
+/* 43 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -327,11 +1258,11 @@ module.exports = require("@prisma/adapter-pg");
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Prisma = exports.PrismaClient = exports.$Enums = void 0;
 const tslib_1 = __webpack_require__(4);
-const $Class = tslib_1.__importStar(__webpack_require__(13));
-const Prisma = tslib_1.__importStar(__webpack_require__(15));
+const $Class = tslib_1.__importStar(__webpack_require__(44));
+const Prisma = tslib_1.__importStar(__webpack_require__(46));
 exports.Prisma = Prisma;
-exports.$Enums = tslib_1.__importStar(__webpack_require__(16));
-tslib_1.__exportStar(__webpack_require__(16), exports);
+exports.$Enums = tslib_1.__importStar(__webpack_require__(47));
+tslib_1.__exportStar(__webpack_require__(47), exports);
 /**
  * ## Prisma Client
  *
@@ -351,7 +1282,7 @@ exports.PrismaClient = $Class.getPrismaClientClass();
 
 
 /***/ }),
-/* 13 */
+/* 44 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -369,7 +1300,7 @@ exports.PrismaClient = $Class.getPrismaClientClass();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getPrismaClientClass = getPrismaClientClass;
 const tslib_1 = __webpack_require__(4);
-const runtime = tslib_1.__importStar(__webpack_require__(14));
+const runtime = tslib_1.__importStar(__webpack_require__(45));
 const config = {
     "previewFeatures": [],
     "clientVersion": "7.10.1",
@@ -392,14 +1323,14 @@ config.parameterizationSchema = {
     graph: "NQsQCxwAACgAMB0AAAQAEB4AACgAMB8BAAAAASABAAAAASEBACkAISMAACojIiQCACsAISUCACsAISZAACwAISdAACwAIQEAAAABACABAAAAAQAgCxwAACgAMB0AAAQAEB4AACgAMB8BACkAISABACkAISEBACkAISMAACojIiQCACsAISUCACsAISZAACwAISdAACwAIQADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAIHwEAAAABIAEAAAABIQEAAAABIwAAACMCJAIAAAABJQIAAAABJkAAAAABJ0AAAAABAQgAAAkAIAgfAQAAAAEgAQAAAAEhAQAAAAEjAAAAIwIkAgAAAAElAgAAAAEmQAAAAAEnQAAAAAEBCAAACwAwAQgAAAsAMAgfAQAyACEgAQAyACEhAQAyACEjAAAzIyIkAgA0ACElAgA0ACEmQAA1ACEnQAA1ACECAAAAAQAgCAAADgAgCB8BADIAISABADIAISEBADIAISMAADMjIiQCADQAISUCADQAISZAADUAISdAADUAIQIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgBRUAAC0AIBYAAC4AIBcAADEAIBgAADAAIBkAAC8AIAscAAAaADAdAAAXABAeAAAaADAfAQAbACEgAQAbACEhAQAbACEjAAAcIyIkAgAdACElAgAdACEmQAAeACEnQAAeACEDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAscAAAaADAdAAAXABAeAAAaADAfAQAbACEgAQAbACEhAQAbACEjAAAcIyIkAgAdACElAgAdACEmQAAeACEnQAAeACEOFQAAIAAgGAAAJwAgGQAAJwAgKAEAAAABKQEAAAAEKgEAAAAEKwEAAAABLAEAAAABLQEAAAABLgEAAAABLwEAJgAhMAEAAAABMQEAAAABMgEAAAABBxUAACAAIBgAACUAIBkAACUAICgAAAAjAikAAAAjCCoAAAAjCC8AACQjIg0VAAAgACAWAAAjACAXAAAgACAYAAAgACAZAAAgACAoAgAAAAEpAgAAAAQqAgAAAAQrAgAAAAEsAgAAAAEtAgAAAAEuAgAAAAEvAgAiACELFQAAIAAgGAAAIQAgGQAAIQAgKEAAAAABKUAAAAAEKkAAAAAEK0AAAAABLEAAAAABLUAAAAABLkAAAAABL0AAHwAhCxUAACAAIBgAACEAIBkAACEAIChAAAAAASlAAAAABCpAAAAABCtAAAAAASxAAAAAAS1AAAAAAS5AAAAAAS9AAB8AIQgoAgAAAAEpAgAAAAQqAgAAAAQrAgAAAAEsAgAAAAEtAgAAAAEuAgAAAAEvAgAgACEIKEAAAAABKUAAAAAEKkAAAAAEK0AAAAABLEAAAAABLUAAAAABLkAAAAABL0AAIQAhDRUAACAAIBYAACMAIBcAACAAIBgAACAAIBkAACAAICgCAAAAASkCAAAABCoCAAAABCsCAAAAASwCAAAAAS0CAAAAAS4CAAAAAS8CACIAIQgoCAAAAAEpCAAAAAQqCAAAAAQrCAAAAAEsCAAAAAEtCAAAAAEuCAAAAAEvCAAjACEHFQAAIAAgGAAAJQAgGQAAJQAgKAAAACMCKQAAACMIKgAAACMILwAAJCMiBCgAAAAjAikAAAAjCCoAAAAjCC8AACUjIg4VAAAgACAYAAAnACAZAAAnACAoAQAAAAEpAQAAAAQqAQAAAAQrAQAAAAEsAQAAAAEtAQAAAAEuAQAAAAEvAQAmACEwAQAAAAExAQAAAAEyAQAAAAELKAEAAAABKQEAAAAEKgEAAAAEKwEAAAABLAEAAAABLQEAAAABLgEAAAABLwEAJwAhMAEAAAABMQEAAAABMgEAAAABCxwAACgAMB0AAAQAEB4AACgAMB8BACkAISABACkAISEBACkAISMAACojIiQCACsAISUCACsAISZAACwAISdAACwAIQsoAQAAAAEpAQAAAAQqAQAAAAQrAQAAAAEsAQAAAAEtAQAAAAEuAQAAAAEvAQAnACEwAQAAAAExAQAAAAEyAQAAAAEEKAAAACMCKQAAACMIKgAAACMILwAAJSMiCCgCAAAAASkCAAAABCoCAAAABCsCAAAAASwCAAAAAS0CAAAAAS4CAAAAAS8CACAAIQgoQAAAAAEpQAAAAAQqQAAAAAQrQAAAAAEsQAAAAAEtQAAAAAEuQAAAAAEvQAAhACEAAAAAAAEzAQAAAAEBMwAAACMCBTMCAAAAATQCAAAAATUCAAAAATYCAAAAATcCAAAAAQEzQAAAAAEAAAAABRUABhYABxcACBgACRkACgAAAAAABRUABhYABxcACBgACRkACgECAQIDAQUGAQYHAQcIAQkKAQoMAgsNAwwPAQ0RAg4SBBETARIUARMVAhoYBRsZCw"
 };
 async function decodeBase64AsWasm(wasmBase64) {
-    const { Buffer } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(27, 23)));
+    const { Buffer } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(58, 23)));
     const wasmArray = Buffer.from(wasmBase64, 'base64');
     return new WebAssembly.Module(wasmArray);
 }
 config.compilerWasm = {
-    getRuntime: async () => await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(28, 23))),
+    getRuntime: async () => await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(59, 23))),
     getQueryCompilerWasmModule: async () => {
-        const { wasm } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(29, 23)));
+        const { wasm } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(60, 23)));
         return await decodeBase64AsWasm(wasm);
     },
     importName: "./query_compiler_fast_bg.js"
@@ -410,13 +1341,13 @@ function getPrismaClientClass() {
 
 
 /***/ }),
-/* 14 */
+/* 45 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/client/runtime/client");
 
 /***/ }),
-/* 15 */
+/* 46 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -438,7 +1369,7 @@ module.exports = require("@prisma/client/runtime/client");
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.defineExtension = exports.QueryMode = exports.SortOrder = exports.ProjectScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.prismaVersion = exports.getExtensionContext = exports.Decimal = exports.Sql = exports.raw = exports.join = exports.empty = exports.sql = exports.PrismaClientValidationError = exports.PrismaClientInitializationError = exports.PrismaClientRustPanicError = exports.PrismaClientUnknownRequestError = exports.PrismaClientKnownRequestError = void 0;
 const tslib_1 = __webpack_require__(4);
-const runtime = tslib_1.__importStar(__webpack_require__(14));
+const runtime = tslib_1.__importStar(__webpack_require__(45));
 /**
  * Prisma Errors
  */
@@ -525,7 +1456,7 @@ exports.defineExtension = runtime.Extensions.defineExtension;
 
 
 /***/ }),
-/* 16 */
+/* 47 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -547,7 +1478,7 @@ exports.ProjectStatus = {
 
 
 /***/ }),
-/* 17 */
+/* 48 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -555,7 +1486,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.PrismaModule = void 0;
 const tslib_1 = __webpack_require__(4);
 const common_1 = __webpack_require__(1);
-const prisma_service_1 = __webpack_require__(10);
+const prisma_service_1 = __webpack_require__(41);
 let PrismaModule = class PrismaModule {
 };
 exports.PrismaModule = PrismaModule;
@@ -568,7 +1499,7 @@ exports.PrismaModule = PrismaModule = tslib_1.__decorate([
 
 
 /***/ }),
-/* 18 */
+/* 49 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -577,13 +1508,13 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsController = void 0;
 const tslib_1 = __webpack_require__(4);
 const common_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(19);
-const projects_service_1 = __webpack_require__(9);
-const create_project_dto_1 = __webpack_require__(20);
-const update_project_dto_1 = __webpack_require__(23);
-const bulk_archive_project_dto_1 = __webpack_require__(24);
-const project_response_dto_1 = __webpack_require__(25);
-const get_projects_dto_1 = __webpack_require__(26);
+const swagger_1 = __webpack_require__(50);
+const projects_service_1 = __webpack_require__(40);
+const create_project_dto_1 = __webpack_require__(51);
+const update_project_dto_1 = __webpack_require__(54);
+const bulk_archive_project_dto_1 = __webpack_require__(55);
+const project_response_dto_1 = __webpack_require__(56);
+const get_projects_dto_1 = __webpack_require__(57);
 let ProjectsController = class ProjectsController {
     constructor(projectsService) {
         this.projectsService = projectsService;
@@ -677,22 +1608,22 @@ exports.ProjectsController = ProjectsController = tslib_1.__decorate([
 
 
 /***/ }),
-/* 19 */
+/* 50 */
 /***/ ((module) => {
 
 module.exports = require("@nestjs/swagger");
 
 /***/ }),
-/* 20 */
+/* 51 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CreateProjectDto = void 0;
 const tslib_1 = __webpack_require__(4);
-const class_transformer_1 = __webpack_require__(21);
-const class_validator_1 = __webpack_require__(22);
-const swagger_1 = __webpack_require__(19);
+const class_transformer_1 = __webpack_require__(52);
+const class_validator_1 = __webpack_require__(53);
+const swagger_1 = __webpack_require__(50);
 class CreateProjectDto {
 }
 exports.CreateProjectDto = CreateProjectDto;
@@ -720,19 +1651,19 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 21 */
+/* 52 */
 /***/ ((module) => {
 
 module.exports = require("class-transformer");
 
 /***/ }),
-/* 22 */
+/* 53 */
 /***/ ((module) => {
 
 module.exports = require("class-validator");
 
 /***/ }),
-/* 23 */
+/* 54 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -740,10 +1671,10 @@ var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.UpdateProjectDto = void 0;
 const tslib_1 = __webpack_require__(4);
-const swagger_1 = __webpack_require__(19);
-const class_validator_1 = __webpack_require__(22);
-const enums_1 = __webpack_require__(16);
-const create_project_dto_1 = __webpack_require__(20);
+const swagger_1 = __webpack_require__(50);
+const class_validator_1 = __webpack_require__(53);
+const enums_1 = __webpack_require__(47);
+const create_project_dto_1 = __webpack_require__(51);
 class UpdateProjectDto extends (0, swagger_1.PartialType)(create_project_dto_1.CreateProjectDto, { skipNullProperties: false }) {
 }
 exports.UpdateProjectDto = UpdateProjectDto;
@@ -756,15 +1687,15 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 24 */
+/* 55 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.BulkArchiveProjectsDto = void 0;
 const tslib_1 = __webpack_require__(4);
-const swagger_1 = __webpack_require__(19);
-const class_validator_1 = __webpack_require__(22);
+const swagger_1 = __webpack_require__(50);
+const class_validator_1 = __webpack_require__(53);
 class BulkArchiveProjectsDto {
 }
 exports.BulkArchiveProjectsDto = BulkArchiveProjectsDto;
@@ -783,7 +1714,7 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 25 */
+/* 56 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -791,8 +1722,8 @@ var _a, _b, _c;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectResponseDto = void 0;
 const tslib_1 = __webpack_require__(4);
-const swagger_1 = __webpack_require__(19);
-const client_1 = __webpack_require__(12);
+const swagger_1 = __webpack_require__(50);
+const client_1 = __webpack_require__(43);
 class ProjectResponseDto {
 }
 exports.ProjectResponseDto = ProjectResponseDto;
@@ -831,7 +1762,7 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 26 */
+/* 57 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
@@ -839,11 +1770,11 @@ var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GetProjectsQueryDto = void 0;
 const tslib_1 = __webpack_require__(4);
-const class_transformer_1 = __webpack_require__(21);
-const class_validator_1 = __webpack_require__(22);
-const swagger_1 = __webpack_require__(19);
-const class_validator_2 = __webpack_require__(22);
-const enums_1 = __webpack_require__(16);
+const class_transformer_1 = __webpack_require__(52);
+const class_validator_1 = __webpack_require__(53);
+const swagger_1 = __webpack_require__(50);
+const class_validator_2 = __webpack_require__(53);
+const enums_1 = __webpack_require__(47);
 class GetProjectsQueryDto {
 }
 exports.GetProjectsQueryDto = GetProjectsQueryDto;
@@ -877,19 +1808,19 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 27 */
+/* 58 */
 /***/ ((module) => {
 
 module.exports = require("node:buffer");
 
 /***/ }),
-/* 28 */
+/* 59 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/client/runtime/query_compiler_fast_bg.postgresql.js");
 
 /***/ }),
-/* 29 */
+/* 60 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/client/runtime/query_compiler_fast_bg.postgresql.wasm-base64.js");
@@ -915,7 +1846,7 @@ module.exports = require("@prisma/client/runtime/query_compiler_fast_bg.postgres
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
-/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 		__webpack_modules__[moduleId].call(module.exports, module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
@@ -986,7 +1917,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 const common_1 = __webpack_require__(1);
 const core_1 = __webpack_require__(2);
 const app_module_1 = __webpack_require__(3);
-const swagger_1 = __webpack_require__(19);
+const swagger_1 = __webpack_require__(50);
 async function bootstrap() {
     const globalPrefix = 'api';
     const port = process.env.PORT || 3001;
@@ -998,6 +1929,14 @@ async function bootstrap() {
         whitelist: true,
         forbidNonWhitelisted: true,
     }));
+    app.enableCors({
+        origin: [
+            'http://localhost:8100', // Shell
+            'http://localhost:8101', // Analytics
+        ],
+        methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+    });
     const swaggerConfig = new swagger_1.DocumentBuilder()
         .setTitle('TaskFlow API')
         .setDescription('Управление проектами и задачами')

@@ -1,0 +1,10 @@
+{
+  "latestErrorEvent": {
+    "code": "TYPE-001",
+    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/usr/local/bin/node /Users/savvinsergej/Репозитории/taskflow_react/node_modules/typescript/bin/tsc --project /Users/savvinsergej/Репозитории/taskflow_react/apps/analytics/node_modules/.federation/tsconfig.a1b8b53360baa499f7d17be03165da45.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
+    "args": {
+      "cmd": "/usr/local/bin/node /Users/savvinsergej/Репозитории/taskflow_react/node_modules/typescript/bin/tsc --project /Users/savvinsergej/Репозитории/taskflow_react/apps/analytics/node_modules/.federation/tsconfig.a1b8b53360baa499f7d17be03165da45.json"
+    },
+    "timestamp": 1797517915181
+  }
+}

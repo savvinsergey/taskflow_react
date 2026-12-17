@@ -7,9 +7,6 @@
       "path": "./apps/taskflow"
     },
     {
-      "path": "./apps/taskflow-next"
-    },
-    {
       "path": "./apps/api"
     },
     {
