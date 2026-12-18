@@ -10,7 +10,8 @@
     "@module-federation/enhanced": "^2.4.0",
     "@module-federation/runtime": "^2.4.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
     "@nx/rspack": "24.0.7",
