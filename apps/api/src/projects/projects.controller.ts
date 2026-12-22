@@ -1,4 +1,16 @@
-import {Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query} from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards
+} from "@nestjs/common";
 import {
   ApiTags,
   ApiOperation,
@@ -7,7 +19,7 @@ import {
   ApiCreatedResponse,
   ApiBadRequestResponse,
   ApiNoContentResponse,
-  ApiParam
+  ApiParam, ApiUnauthorizedResponse
 } from "@nestjs/swagger"
 import {ProjectsService} from "./projects.service";
 import {CreateProjectDto} from "./dto/create-project.dto";
@@ -15,9 +27,12 @@ import {UpdateProjectDto} from "./dto/update-project.dto";
 import {BulkArchiveProjectsDto} from "./dto/bulk-archive-project.dto";
 import {ProjectResponseDto} from "./dto/project-response.dto";
 import {GetProjectsQueryDto} from "./dto/get-projects.dto";
+import {SessionAuthGuard} from "../auth/guards/session-auth.guard";
 
 @ApiTags('Projects')
 @Controller('projects')
+@UseGuards(SessionAuthGuard)
+@ApiUnauthorizedResponse()
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 

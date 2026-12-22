@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { ProjectsModule } from "../projects/projects.module";
+import { AuthModule } from "../auth/auth.module";
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { ProjectsModule } from "../projects/projects.module";
       envFilePath: ['apps/api/.env', '.env'],
     }),
     ProjectsModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],

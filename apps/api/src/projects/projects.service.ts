@@ -1,4 +1,3 @@
-
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProjectDto } from "./dto/create-project.dto";

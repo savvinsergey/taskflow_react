@@ -4,6 +4,7 @@ import {
   PrismaClient,
   ProjectStatus,
 } from '../src/generated/prisma/client';
+import * as argon2 from 'argon2';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -39,7 +40,7 @@ const projects = [
   },
 ];
 
-async function main(): Promise<void> {
+async function seedProjects(): Promise<void> {
   await prisma.$transaction(
     projects.map((project) =>
       prisma.project.upsert({
@@ -51,6 +52,47 @@ async function main(): Promise<void> {
   );
 
   console.log('Демонстрационные проекты созданы');
+}
+
+async function seedUser(): Promise<void> {
+  const userEmail = process.env.SEED_USER_EMAIL;
+  const userName = process.env.SEED_USER_NAME;
+  const userPassword = process.env.SEED_USER_PASSWORD;
+
+  if (!userEmail || !userName || !userPassword) {
+    console.warn('Тестовый пользователь ен создан. Отсутсвует некотрая информация');
+    return;
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email: userEmail },
+    select: { id: true },
+  });
+
+  if (existingUser) return;
+
+  const hashedPassword = await argon2.hash(userPassword, {
+    type: argon2.argon2id,
+  })
+
+  await prisma.user.upsert({
+    where: {
+      email: userEmail,
+    },
+    update: {},
+    create: {
+      email: userEmail,
+      name: userName,
+      passwordHash: hashedPassword
+    },
+  });
+
+  console.log('Тестовый пользователь создан');
+}
+
+async function main(): Promise<void> {
+  await seedProjects();
+  await seedUser();
 }
 
 main()

@@ -7,10 +7,18 @@ import {NotFoundPage} from "../pages/not-found-page";
 import {AppLayout} from "../layouts/app-layout";
 import {projectLoader} from "../loaders/project-loader";
 import {ProjectErrorPage} from "../pages/project-error-page";
+import {LoginPage} from "../pages/login-page";
+import {authLoader} from "../loaders/auth-loader";
 
 export const routes: RouteObject[] = [
   {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    id: 'protected',
     path: '/',
+    loader: authLoader,
     element: <AppLayout />,
     hydrateFallbackElement: <div role="status" className="shell__loading">Загрузка…</div>,
     children: [
