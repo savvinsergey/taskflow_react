@@ -91,3 +91,21 @@
   .analytics__statistics { grid-template-columns: minmax(0, 1fr); }
   .analytics__choices { flex-direction: column; align-items: stretch; }
 }
+
+/* Keep the chart inside its panel while Recharts measures a new width. */
+.analytics__panel .recharts-responsive-container {
+  max-width: 100%;
+  overflow: clip;
+}
+.analytics__panel .recharts-tooltip-wrapper {
+  max-width: 100%;
+}
+.analytics__panel .recharts-default-tooltip {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 340px) {
+  .analytics__panel { padding-inline: 10px; }
+  .analytics__panel .recharts-wrapper { font-size: 11px; }
+  .analytics__charts { gap: 12px; }
+}

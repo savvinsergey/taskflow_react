@@ -9,11 +9,14 @@ import {LoginDto} from "./dto/login.dto";
 import {AuthService} from "./auth.service";
 import {LoginResponseDto} from "./dto/login-reponse.dto";
 import {SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS} from "./session.config";
+import {EventEmitter2} from "@nestjs/event-emitter";
+import {SESSION_DESTROYED, SessionDestroyedEvent} from "./events/session-destroyed.event";
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService,
+              private readonly eventEmitter: EventEmitter2) {}
 
   @Post('login')
   @HttpCode(204)
@@ -61,6 +64,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response
   ): Promise<void> {
+    const sessionId = request.sessionID;
     await new Promise<void>((resolve, reject) => {
       request.session.destroy((err) =>
         err ? reject(err) : resolve()
@@ -71,5 +75,9 @@ export class AuthController {
       SESSION_COOKIE_NAME,
       SESSION_COOKIE_OPTIONS
     );
+
+    this.eventEmitter.emit(SESSION_DESTROYED, {
+      sessionId
+    } satisfies SessionDestroyedEvent);
   }
 }

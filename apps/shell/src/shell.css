@@ -206,3 +206,78 @@ body { margin: 0; }
   .shell__logout { margin-left: auto; }
   .shell__title { justify-self: center; }
 }
+
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f4f6fb;
+  color: #57667e;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.connection-indicator--connected { background: #e1f6f1; color: #086c5a; }
+.connection-indicator--connecting { background: #eeecff; color: #483caa; }
+.connection-indicator--reconnecting { background: #fff3db; color: #904b06; }
+.connection-indicator--failed { background: #fff0f1; color: #aa2941; }
+
+.connection-indicator__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+}
+.connection-indicator__status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.connection-indicator--connecting, .connection-indicator--reconnecting)
+  .connection-indicator__status::before {
+    animation: connection-pulse 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes connection-pulse {
+  to { opacity: .45; }
+}
+
+.connection-indicator__retry {
+  padding: 6px 10px;
+  border: 1px solid #efcbd2;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.connection-indicator__retry:hover { background: #ffe1e7; }
+.connection-indicator__retry:focus-visible {
+  outline: 3px solid #6156d8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .shell__user {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .shell__username { min-width: 0; }
+  .connection-indicator {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: end;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 500px) {
+  .connection-indicator { justify-self: center; }
+}

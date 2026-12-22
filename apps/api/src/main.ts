@@ -7,15 +7,13 @@ import {Logger, ValidationPipe} from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import session from 'express-session';
-import { ConfigService } from '@nestjs/config';
-import {SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS} from "./auth/session.config";
+import {SESSION_MIDDLEWARE} from "./auth/session.provider";
 
 async function bootstrap() {
   const globalPrefix = 'api';
   const port = process.env.PORT || 3001;
   const app = await NestFactory.create(AppModule);
-  const config = app.get(ConfigService);
+  const sessionMiddleware = app.get(SESSION_MIDDLEWARE);
 
   app.enableShutdownHooks();
   app.setGlobalPrefix(globalPrefix);
@@ -35,18 +33,7 @@ async function bootstrap() {
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
-  app.use(
-    session({
-      name: SESSION_COOKIE_NAME,
-      secret: config.getOrThrow<string>('SESSION_SECRET'),
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        ...SESSION_COOKIE_OPTIONS,
-        maxAge: 1000 * 60 * 60 * 24,
-      },
-    })
-  );
+  app.use(sessionMiddleware);
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('TaskFlow API')

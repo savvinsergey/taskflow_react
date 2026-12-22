@@ -4,10 +4,13 @@ import { CreateProjectDto } from "./dto/create-project.dto";
 import {Prisma} from "../generated/prisma/client";
 import {UpdateProjectDto} from "./dto/update-project.dto";
 import {GetProjectsQueryDto} from "./dto/get-projects.dto";
+import {ProjectsGateway} from "./projects.gateway";
+import {toProject} from "./mappers/project.mapper";
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService,
+              private readonly projectsGateway: ProjectsGateway) {}
 
   findAll({ search,
             status,
@@ -45,12 +48,18 @@ export class ProjectsService {
 
   async create(dto: CreateProjectDto) {
     try {
-      return await this.prisma.project.create({
+      const project =  await this.prisma.project.create({
         data: {
           name: dto.name,
           description: dto.description,
         },
       });
+
+      this.projectsGateway.projectCreated(
+        toProject(project)
+      );
+
+      return project;
     } catch(error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -73,6 +82,8 @@ export class ProjectsService {
       await this.prisma.project.delete({
         where: { id }
       });
+
+      this.projectsGateway.projectDeleted(id);
     } catch(error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -95,7 +106,7 @@ export class ProjectsService {
     }
 
     try {
-      return await this.prisma.project.update({
+      const project = await this.prisma.project.update({
         where: { id },
         data: {
           ...(dto.name !== undefined && { name: dto.name }),
@@ -106,6 +117,12 @@ export class ProjectsService {
           version: { increment: 1 },
         },
       });
+
+      this.projectsGateway.projectUpdated(
+        toProject(project)
+      );
+
+      return project;
     } catch (error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -143,5 +160,7 @@ export class ProjectsService {
         throw new NotFoundException('Один из проектов не найден');
       }
     });
+
+    this.projectsGateway.projectsArchived(ids);
   }
 }

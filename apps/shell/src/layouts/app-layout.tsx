@@ -3,6 +3,8 @@ import {NavLink, Outlet, useLoaderData, useNavigate, useNavigation} from "react-
 import {authLoader} from "../loaders/auth-loader";
 import {useState} from "react";
 import {logout} from "../api/auth-api";
+import {useProjectsSocket} from "../hooks/use-projects-socket";
+import {ConnectionIndicator} from "../components/connection-indicator";
 
 export function AppLayout() {
   const navigation = useNavigation();
@@ -10,6 +12,7 @@ export function AppLayout() {
   const user = useLoaderData<typeof authLoader>();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const { status, attempt, reconnect } = useProjectsSocket();
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -37,7 +40,14 @@ export function AppLayout() {
         <span className="shell__avatar" aria-hidden="true">
           {user.name.trim().slice(0, 1).toUpperCase()}
         </span>
-        <span className="shell__username" title={user.name}>{user.name}</span>
+        <span className="shell__username" title={user.name}>
+          {user.name}
+        </span>
+        <ConnectionIndicator
+          attempt={attempt}
+          status={status}
+          onReconnect={reconnect}
+        />
         <button className="shell__logout" type="button" disabled={isLoggingOut}
           aria-busy={isLoggingOut} onClick={handleLogout}>
           {!isLoggingOut && (

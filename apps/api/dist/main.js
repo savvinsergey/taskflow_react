@@ -5,52 +5,54 @@
 /* 1 */
 /***/ ((module) => {
 
-module.exports = require("tslib");
+module.exports = require("@nestjs/common");
 
 /***/ }),
 /* 2 */
 /***/ ((module) => {
 
-module.exports = require("@nestjs/common");
-
-/***/ }),
-/* 3 */
-/***/ ((module) => {
-
 module.exports = require("@nestjs/core");
 
 /***/ }),
-/* 4 */
+/* 3 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppModule = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const app_controller_1 = __webpack_require__(5);
 const app_service_1 = __webpack_require__(6);
 const config_1 = __webpack_require__(7);
 const projects_module_1 = __webpack_require__(39);
-const auth_module_1 = __webpack_require__(61);
+const auth_module_1 = __webpack_require__(69);
+const event_emitter_1 = __webpack_require__(55);
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = tslib_1.__decorate([
     (0, common_1.Module)({
         imports: [
+            event_emitter_1.EventEmitterModule.forRoot(),
             config_1.ConfigModule.forRoot({
                 isGlobal: true,
                 envFilePath: ['apps/api/.env', '.env'],
             }),
             projects_module_1.ProjectsModule,
-            auth_module_1.AuthModule
+            auth_module_1.AuthModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
     })
 ], AppModule);
 
+
+/***/ }),
+/* 4 */
+/***/ ((module) => {
+
+module.exports = require("tslib");
 
 /***/ }),
 /* 5 */
@@ -60,8 +62,8 @@ exports.AppModule = AppModule = tslib_1.__decorate([
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppController = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const app_service_1 = __webpack_require__(6);
 let AppController = class AppController {
     constructor(appService) {
@@ -91,8 +93,8 @@ exports.AppController = AppController = tslib_1.__decorate([
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AppService = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 let AppService = class AppService {
     getData() {
         return ({ message: 'Hello API' });
@@ -151,7 +153,7 @@ __exportStar(__webpack_require__(35), exports);
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConditionalModule = void 0;
-const common_1 = __webpack_require__(2);
+const common_1 = __webpack_require__(1);
 const config_module_1 = __webpack_require__(10);
 /**
  * Same logic as in `@nestjs/core` package.
@@ -253,7 +255,7 @@ var __importStar = (this && this.__importStar) || (function () {
 var ConfigModule_1;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConfigModule = void 0;
-const common_1 = __webpack_require__(2);
+const common_1 = __webpack_require__(1);
 const shared_utils_1 = __webpack_require__(11);
 const dotenv = __importStar(__webpack_require__(12));
 const dotenv_expand_1 = __webpack_require__(13);
@@ -499,7 +501,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConfigHostModule = void 0;
-const common_1 = __webpack_require__(2);
+const common_1 = __webpack_require__(1);
 const config_constants_1 = __webpack_require__(17);
 const config_service_1 = __webpack_require__(18);
 /**
@@ -601,7 +603,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ConfigService = void 0;
-const common_1 = __webpack_require__(2);
+const common_1 = __webpack_require__(1);
 const shared_utils_1 = __webpack_require__(11);
 const dotenv = __importStar(__webpack_require__(12));
 const fs_1 = __importDefault(__webpack_require__(14));
@@ -1048,12 +1050,13 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsModule = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const projects_service_1 = __webpack_require__(40);
-const prisma_module_1 = __webpack_require__(48);
-const projects_controller_1 = __webpack_require__(49);
-const auth_module_1 = __webpack_require__(61);
+const prisma_module_1 = __webpack_require__(58);
+const projects_controller_1 = __webpack_require__(59);
+const auth_module_1 = __webpack_require__(69);
+const projects_gateway_1 = __webpack_require__(48);
 let ProjectsModule = class ProjectsModule {
 };
 exports.ProjectsModule = ProjectsModule;
@@ -1061,7 +1064,7 @@ exports.ProjectsModule = ProjectsModule = tslib_1.__decorate([
     (0, common_1.Module)({
         imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule],
         controllers: [projects_controller_1.ProjectsController],
-        providers: [projects_service_1.ProjectsService],
+        providers: [projects_service_1.ProjectsService, projects_gateway_1.ProjectsGateway],
     })
 ], ProjectsModule);
 
@@ -1071,16 +1074,19 @@ exports.ProjectsModule = ProjectsModule = tslib_1.__decorate([
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
-var _a;
+var _a, _b;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsService = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const prisma_service_1 = __webpack_require__(41);
 const client_1 = __webpack_require__(43);
+const projects_gateway_1 = __webpack_require__(48);
+const project_mapper_1 = __webpack_require__(57);
 let ProjectsService = class ProjectsService {
-    constructor(prisma) {
+    constructor(prisma, projectsGateway) {
         this.prisma = prisma;
+        this.projectsGateway = projectsGateway;
     }
     findAll({ search, status, sort = 'asc' }) {
         return this.prisma.project.findMany({
@@ -1110,12 +1116,14 @@ let ProjectsService = class ProjectsService {
     }
     async create(dto) {
         try {
-            return await this.prisma.project.create({
+            const project = await this.prisma.project.create({
                 data: {
                     name: dto.name,
                     description: dto.description,
                 },
             });
+            this.projectsGateway.projectCreated((0, project_mapper_1.toProject)(project));
+            return project;
         }
         catch (error) {
             if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
@@ -1135,6 +1143,7 @@ let ProjectsService = class ProjectsService {
             await this.prisma.project.delete({
                 where: { id }
             });
+            this.projectsGateway.projectDeleted(id);
         }
         catch (error) {
             if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
@@ -1151,7 +1160,7 @@ let ProjectsService = class ProjectsService {
             throw new common_1.BadRequestException('Не переданы поля для обновления');
         }
         try {
-            return await this.prisma.project.update({
+            const project = await this.prisma.project.update({
                 where: { id },
                 data: {
                     ...(dto.name !== undefined && { name: dto.name }),
@@ -1162,6 +1171,8 @@ let ProjectsService = class ProjectsService {
                     version: { increment: 1 },
                 },
             });
+            this.projectsGateway.projectUpdated((0, project_mapper_1.toProject)(project));
+            return project;
         }
         catch (error) {
             if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
@@ -1194,12 +1205,13 @@ let ProjectsService = class ProjectsService {
                 throw new common_1.NotFoundException('Один из проектов не найден');
             }
         });
+        this.projectsGateway.projectsArchived(ids);
     }
 };
 exports.ProjectsService = ProjectsService;
 exports.ProjectsService = ProjectsService = tslib_1.__decorate([
     (0, common_1.Injectable)(),
-    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof prisma_service_1.PrismaService !== "undefined" && prisma_service_1.PrismaService) === "function" ? _a : Object])
+    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof prisma_service_1.PrismaService !== "undefined" && prisma_service_1.PrismaService) === "function" ? _a : Object, typeof (_b = typeof projects_gateway_1.ProjectsGateway !== "undefined" && projects_gateway_1.ProjectsGateway) === "function" ? _b : Object])
 ], ProjectsService);
 
 
@@ -1211,8 +1223,8 @@ exports.ProjectsService = ProjectsService = tslib_1.__decorate([
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.PrismaService = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const config_1 = __webpack_require__(7);
 const adapter_pg_1 = __webpack_require__(42);
 const client_1 = __webpack_require__(43);
@@ -1260,7 +1272,7 @@ module.exports = require("@prisma/adapter-pg");
  */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.Prisma = exports.PrismaClient = exports.$Enums = void 0;
-const tslib_1 = __webpack_require__(1);
+const tslib_1 = __webpack_require__(4);
 const $Class = tslib_1.__importStar(__webpack_require__(44));
 const Prisma = tslib_1.__importStar(__webpack_require__(46));
 exports.Prisma = Prisma;
@@ -1302,7 +1314,7 @@ exports.PrismaClient = $Class.getPrismaClientClass();
  */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getPrismaClientClass = getPrismaClientClass;
-const tslib_1 = __webpack_require__(1);
+const tslib_1 = __webpack_require__(4);
 const runtime = tslib_1.__importStar(__webpack_require__(45));
 const config = {
     "previewFeatures": [],
@@ -1326,14 +1338,14 @@ config.parameterizationSchema = {
     graph: "UxMgCywAAEUAMC0AAAQAEC4AAEUAMC8BAAAAATABAAAAATNAAD0AITRAAD0AIUABADwAIUIAAEZCIkMCAEcAIUQCAEcAIQEAAAABACABAAAAAQAgCywAAEUAMC0AAAQAEC4AAEUAMC8BADwAITABADwAITNAAD0AITRAAD0AIUABADwAIUIAAEZCIkMCAEcAIUQCAEcAIQADAAAABAAgAwAABQAwBAAAAQAgAwAAAAQAIAMAAAUAMAQAAAEAIAMAAAAEACADAAAFADAEAAABACAILwEAAAABMAEAAAABM0AAAAABNEAAAAABQAEAAAABQgAAAEICQwIAAAABRAIAAAABAQgAAAkAIAgvAQAAAAEwAQAAAAEzQAAAAAE0QAAAAAFAAQAAAAFCAAAAQgJDAgAAAAFEAgAAAAEBCAAACwAwAQgAAAsAMAgvAQBLACEwAQBLACEzQABMACE0QABMACFAAQBLACFCAABSQiJDAgBTACFEAgBTACECAAAAAQAgCAAADgAgCC8BAEsAITABAEsAITNAAEwAITRAAEwAIUABAEsAIUIAAFJCIkMCAFMAIUQCAFMAIQIAAAAEACAIAAAQACACAAAABAAgCAAAEAAgAwAAAAEAIA8AAAkAIBAAAA4AIAEAAAABACABAAAABAAgBRUAAE0AIBYAAE4AIBcAAFEAIBgAAFAAIBkAAE8AIAssAAA-ADAtAAAXABAuAAA-ADAvAQA0ACEwAQA0ACEzQAA1ACE0QAA1ACFAAQA0ACFCAAA_QiJDAgBAACFEAgBAACEDAAAABAAgAwAAFgAwFAAAFwAgAwAAAAQAIAMAAAUAMAQAAAEAIAksAAA7ADAtAAAdABAuAAA7ADAvAQAAAAEwAQA8ACExAQAAAAEyAQA8ACEzQAA9ACE0QAA9ACEBAAAAGgAgAQAAABoAIAksAAA7ADAtAAAdABAuAAA7ADAvAQA8ACEwAQA8ACExAQA8ACEyAQA8ACEzQAA9ACE0QAA9ACEAAwAAAB0AIAMAAB4AMAQAABoAIAMAAAAdACADAAAeADAEAAAaACADAAAAHQAgAwAAHgAwBAAAGgAgBi8BAAAAATABAAAAATEBAAAAATIBAAAAATNAAAAAATRAAAAAAQEIAAAiACAGLwEAAAABMAEAAAABMQEAAAABMgEAAAABM0AAAAABNEAAAAABAQgAACQAMAEIAAAkADAGLwEASwAhMAEASwAhMQEASwAhMgEASwAhM0AATAAhNEAATAAhAgAAABoAIAgAACcAIAYvAQBLACEwAQBLACExAQBLACEyAQBLACEzQABMACE0QABMACECAAAAHQAgCAAAKQAgAgAAAB0AIAgAACkAIAMAAAAaACAPAAAiACAQAAAnACABAAAAGgAgAQAAAB0AIAMVAABIACAYAABKACAZAABJACAJLAAAMwAwLQAAMAAQLgAAMwAwLwEANAAhMAEANAAhMQEANAAhMgEANAAhM0AANQAhNEAANQAhAwAAAB0AIAMAAC8AMBQAADAAIAMAAAAdACADAAAeADAEAAAaACAJLAAAMwAwLQAAMAAQLgAAMwAwLwEANAAhMAEANAAhMQEANAAhMgEANAAhM0AANQAhNEAANQAhDhUAADcAIBgAADoAIBkAADoAIDUBAAAAATYBAAAABDcBAAAABDgBAAAAATkBAAAAAToBAAAAATsBAAAAATwBADkAIT0BAAAAAT4BAAAAAT8BAAAAAQsVAAA3ACAYAAA4ACAZAAA4ACA1QAAAAAE2QAAAAAQ3QAAAAAQ4QAAAAAE5QAAAAAE6QAAAAAE7QAAAAAE8QAA2ACELFQAANwAgGAAAOAAgGQAAOAAgNUAAAAABNkAAAAAEN0AAAAAEOEAAAAABOUAAAAABOkAAAAABO0AAAAABPEAANgAhCDUCAAAAATYCAAAABDcCAAAABDgCAAAAATkCAAAAAToCAAAAATsCAAAAATwCADcAIQg1QAAAAAE2QAAAAAQ3QAAAAAQ4QAAAAAE5QAAAAAE6QAAAAAE7QAAAAAE8QAA4ACEOFQAANwAgGAAAOgAgGQAAOgAgNQEAAAABNgEAAAAENwEAAAAEOAEAAAABOQEAAAABOgEAAAABOwEAAAABPAEAOQAhPQEAAAABPgEAAAABPwEAAAABCzUBAAAAATYBAAAABDcBAAAABDgBAAAAATkBAAAAAToBAAAAATsBAAAAATwBADoAIT0BAAAAAT4BAAAAAT8BAAAAAQksAAA7ADAtAAAdABAuAAA7ADAvAQA8ACEwAQA8ACExAQA8ACEyAQA8ACEzQAA9ACE0QAA9ACELNQEAAAABNgEAAAAENwEAAAAEOAEAAAABOQEAAAABOgEAAAABOwEAAAABPAEAOgAhPQEAAAABPgEAAAABPwEAAAABCDVAAAAAATZAAAAABDdAAAAABDhAAAAAATlAAAAAATpAAAAAATtAAAAAATxAADgAIQssAAA-ADAtAAAXABAuAAA-ADAvAQA0ACEwAQA0ACEzQAA1ACE0QAA1ACFAAQA0ACFCAAA_QiJDAgBAACFEAgBAACEHFQAANwAgGAAARAAgGQAARAAgNQAAAEICNgAAAEIINwAAAEIIPAAAQ0IiDRUAADcAIBYAAEIAIBcAADcAIBgAADcAIBkAADcAIDUCAAAAATYCAAAABDcCAAAABDgCAAAAATkCAAAAAToCAAAAATsCAAAAATwCAEEAIQ0VAAA3ACAWAABCACAXAAA3ACAYAAA3ACAZAAA3ACA1AgAAAAE2AgAAAAQ3AgAAAAQ4AgAAAAE5AgAAAAE6AgAAAAE7AgAAAAE8AgBBACEINQgAAAABNggAAAAENwgAAAAEOAgAAAABOQgAAAABOggAAAABOwgAAAABPAgAQgAhBxUAADcAIBgAAEQAIBkAAEQAIDUAAABCAjYAAABCCDcAAABCCDwAAENCIgQ1AAAAQgI2AAAAQgg3AAAAQgg8AABEQiILLAAARQAwLQAABAAQLgAARQAwLwEAPAAhMAEAPAAhM0AAPQAhNEAAPQAhQAEAPAAhQgAARkIiQwIARwAhRAIARwAhBDUAAABCAjYAAABCCDcAAABCCDwAAERCIgg1AgAAAAE2AgAAAAQ3AgAAAAQ4AgAAAAE5AgAAAAE6AgAAAAE7AgAAAAE8AgA3ACEAAAABRQEAAAABAUVAAAAAAQAAAAAAAUUAAABCAgVFAgAAAAFGAgAAAAFHAgAAAAFIAgAAAAFJAgAAAAEAAAAABRUABhYABxcACBgACRkACgAAAAAABRUABhYABxcACBgACRkACgAAAAMVABAYABEZABIAAAADFQAQGAARGQASAQIBAgMBBQYBBgcBBwgBCQoBCgwCCw0DDA8BDRECDhIEERMBEhQBExUCGhgFGxkLHBsMHRwMHh8MHyAMICEMISMMIiUCIyYNJCgMJSoCJisOJywMKC0MKS4CKjEPKzIT"
 };
 async function decodeBase64AsWasm(wasmBase64) {
-    const { Buffer } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(67, 23)));
+    const { Buffer } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(73, 23)));
     const wasmArray = Buffer.from(wasmBase64, 'base64');
     return new WebAssembly.Module(wasmArray);
 }
 config.compilerWasm = {
-    getRuntime: async () => await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(68, 23))),
+    getRuntime: async () => await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(74, 23))),
     getQueryCompilerWasmModule: async () => {
-        const { wasm } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(69, 23)));
+        const { wasm } = await Promise.resolve(/* import() */).then(() => (__webpack_require__.t(75, 23)));
         return await decodeBase64AsWasm(wasm);
     },
     importName: "./query_compiler_fast_bg.js"
@@ -1371,7 +1383,7 @@ module.exports = require("@prisma/client/runtime/client");
  */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.defineExtension = exports.QueryMode = exports.SortOrder = exports.UserScalarFieldEnum = exports.ProjectScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.prismaVersion = exports.getExtensionContext = exports.Decimal = exports.Sql = exports.raw = exports.join = exports.empty = exports.sql = exports.PrismaClientValidationError = exports.PrismaClientInitializationError = exports.PrismaClientRustPanicError = exports.PrismaClientUnknownRequestError = exports.PrismaClientKnownRequestError = void 0;
-const tslib_1 = __webpack_require__(1);
+const tslib_1 = __webpack_require__(4);
 const runtime = tslib_1.__importStar(__webpack_require__(45));
 /**
  * Prisma Errors
@@ -1494,10 +1506,253 @@ exports.ProjectStatus = {
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
+var ProjectsGateway_1;
+var _a;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ProjectsGateway = void 0;
+const tslib_1 = __webpack_require__(4);
+const websockets_1 = __webpack_require__(49);
+const common_1 = __webpack_require__(1);
+const common_2 = __webpack_require__(1);
+const session_provider_1 = __webpack_require__(50);
+const auth_service_1 = __webpack_require__(53);
+const event_emitter_1 = __webpack_require__(55);
+const session_destroyed_event_1 = __webpack_require__(56);
+let ProjectsGateway = ProjectsGateway_1 = class ProjectsGateway {
+    constructor(sessionMiddleware, authService) {
+        this.sessionMiddleware = sessionMiddleware;
+        this.authService = authService;
+        this.logger = new common_1.Logger(ProjectsGateway_1.name);
+    }
+    handleConnection(client) {
+        this.logger.log(`Client connected: ${client.id}`);
+    }
+    handleDisconnect(client) {
+        this.logger.log(`Client disconnected: ${client.id}`);
+    }
+    afterInit(server) {
+        server.engine.use(this.sessionMiddleware);
+        server.use(async (socket, next) => {
+            const request = socket.request;
+            const userId = request.session?.userId;
+            try {
+                if (!userId) {
+                    return next(new Error('Unauthorized'));
+                }
+                const user = await this.authService.getCurrentUser(userId);
+                socket.data.userId = user.id;
+                await socket.join(`session:${request.sessionID}`);
+                next();
+            }
+            catch {
+                return next(new Error('Unauthorized'));
+            }
+        });
+    }
+    handleSessionDestroyed(event) {
+        this.server
+            .in(`session:${event.sessionId}`)
+            .disconnectSockets(true);
+    }
+    projectCreated(project) {
+        this.server.emit('project.created', project);
+    }
+    projectUpdated(project) {
+        this.server.emit('project.updated', project);
+    }
+    projectDeleted(id) {
+        this.server.emit('project.deleted', { id });
+    }
+    projectsArchived(ids) {
+        this.server.emit('projects.archived', { ids });
+    }
+};
+exports.ProjectsGateway = ProjectsGateway;
+tslib_1.__decorate([
+    (0, websockets_1.WebSocketServer)(),
+    tslib_1.__metadata("design:type", Object)
+], ProjectsGateway.prototype, "server", void 0);
+tslib_1.__decorate([
+    (0, event_emitter_1.OnEvent)(session_destroyed_event_1.SESSION_DESTROYED),
+    tslib_1.__metadata("design:type", Function),
+    tslib_1.__metadata("design:paramtypes", [Object]),
+    tslib_1.__metadata("design:returntype", void 0)
+], ProjectsGateway.prototype, "handleSessionDestroyed", null);
+exports.ProjectsGateway = ProjectsGateway = ProjectsGateway_1 = tslib_1.__decorate([
+    (0, websockets_1.WebSocketGateway)({
+        cors: {
+            origin: [
+                'http://localhost:8100',
+                'http://localhost:4200',
+            ],
+            credentials: true,
+        },
+    }),
+    tslib_1.__param(0, (0, common_2.Inject)(session_provider_1.SESSION_MIDDLEWARE)),
+    tslib_1.__metadata("design:paramtypes", [Object, typeof (_a = typeof auth_service_1.AuthService !== "undefined" && auth_service_1.AuthService) === "function" ? _a : Object])
+], ProjectsGateway);
+
+
+/***/ }),
+/* 49 */
+/***/ ((module) => {
+
+module.exports = require("@nestjs/websockets");
+
+/***/ }),
+/* 50 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.sessionProvider = exports.SESSION_MIDDLEWARE = void 0;
+const tslib_1 = __webpack_require__(4);
+const config_1 = __webpack_require__(7);
+const express_session_1 = tslib_1.__importDefault(__webpack_require__(51));
+const session_config_1 = __webpack_require__(52);
+exports.SESSION_MIDDLEWARE = Symbol('SESSION_MIDDLEWARE');
+exports.sessionProvider = {
+    provide: exports.SESSION_MIDDLEWARE,
+    inject: [config_1.ConfigService],
+    useFactory: (config) => (0, express_session_1.default)({
+        name: session_config_1.SESSION_COOKIE_NAME,
+        secret: config.getOrThrow('SESSION_SECRET'),
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            ...session_config_1.SESSION_COOKIE_OPTIONS,
+            maxAge: 1000 * 60 * 60 * 24,
+        },
+    }),
+};
+
+
+/***/ }),
+/* 51 */
+/***/ ((module) => {
+
+module.exports = require("express-session");
+
+/***/ }),
+/* 52 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SESSION_COOKIE_OPTIONS = exports.SESSION_COOKIE_NAME = void 0;
+exports.SESSION_COOKIE_NAME = 'taskflow.sid';
+exports.SESSION_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+};
+
+
+/***/ }),
+/* 53 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
+var _a;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.AuthService = void 0;
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
+const argon2 = tslib_1.__importStar(__webpack_require__(54));
+const prisma_service_1 = __webpack_require__(41);
+let AuthService = class AuthService {
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
+    async validateCredentials(email, password) {
+        const user = await this.prisma.user.findUnique({
+            where: { email },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                passwordHash: true,
+            }
+        });
+        if (!user || !(await argon2.verify(user.passwordHash, password))) {
+            throw new common_1.UnauthorizedException('Неверный email или пароль');
+        }
+        return {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+        };
+    }
+    async getCurrentUser(id) {
+        const user = await this.prisma.user.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+            }
+        });
+        if (!user) {
+            throw new common_1.UnauthorizedException('Пользователь не авторизован');
+        }
+        return user;
+    }
+};
+exports.AuthService = AuthService;
+exports.AuthService = AuthService = tslib_1.__decorate([
+    (0, common_1.Injectable)(),
+    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof prisma_service_1.PrismaService !== "undefined" && prisma_service_1.PrismaService) === "function" ? _a : Object])
+], AuthService);
+
+
+/***/ }),
+/* 54 */
+/***/ ((module) => {
+
+module.exports = require("argon2");
+
+/***/ }),
+/* 55 */
+/***/ ((module) => {
+
+module.exports = require("@nestjs/event-emitter");
+
+/***/ }),
+/* 56 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SESSION_DESTROYED = void 0;
+exports.SESSION_DESTROYED = 'session.destroyed';
+
+
+/***/ }),
+/* 57 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.toProject = toProject;
+function toProject(project) {
+    return {
+        ...project,
+        createdAt: project.createdAt.toISOString(),
+        updatedAt: project.updatedAt.toISOString(),
+    };
+}
+
+
+/***/ }),
+/* 58 */
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.PrismaModule = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
 const prisma_service_1 = __webpack_require__(41);
 let PrismaModule = class PrismaModule {
 };
@@ -1511,23 +1766,23 @@ exports.PrismaModule = PrismaModule = tslib_1.__decorate([
 
 
 /***/ }),
-/* 49 */
+/* 59 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 var _a, _b, _c, _d, _e, _f;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectsController = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const swagger_1 = __webpack_require__(50);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
+const swagger_1 = __webpack_require__(60);
 const projects_service_1 = __webpack_require__(40);
-const create_project_dto_1 = __webpack_require__(51);
-const update_project_dto_1 = __webpack_require__(54);
-const bulk_archive_project_dto_1 = __webpack_require__(55);
-const project_response_dto_1 = __webpack_require__(56);
-const get_projects_dto_1 = __webpack_require__(57);
-const session_auth_guard_1 = __webpack_require__(58);
+const create_project_dto_1 = __webpack_require__(61);
+const update_project_dto_1 = __webpack_require__(64);
+const bulk_archive_project_dto_1 = __webpack_require__(65);
+const project_response_dto_1 = __webpack_require__(66);
+const get_projects_dto_1 = __webpack_require__(67);
+const session_auth_guard_1 = __webpack_require__(68);
 let ProjectsController = class ProjectsController {
     constructor(projectsService) {
         this.projectsService = projectsService;
@@ -1623,22 +1878,22 @@ exports.ProjectsController = ProjectsController = tslib_1.__decorate([
 
 
 /***/ }),
-/* 50 */
+/* 60 */
 /***/ ((module) => {
 
 module.exports = require("@nestjs/swagger");
 
 /***/ }),
-/* 51 */
+/* 61 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CreateProjectDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const class_transformer_1 = __webpack_require__(52);
-const class_validator_1 = __webpack_require__(53);
-const swagger_1 = __webpack_require__(50);
+const tslib_1 = __webpack_require__(4);
+const class_transformer_1 = __webpack_require__(62);
+const class_validator_1 = __webpack_require__(63);
+const swagger_1 = __webpack_require__(60);
 class CreateProjectDto {
 }
 exports.CreateProjectDto = CreateProjectDto;
@@ -1666,30 +1921,30 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 52 */
+/* 62 */
 /***/ ((module) => {
 
 module.exports = require("class-transformer");
 
 /***/ }),
-/* 53 */
+/* 63 */
 /***/ ((module) => {
 
 module.exports = require("class-validator");
 
 /***/ }),
-/* 54 */
+/* 64 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.UpdateProjectDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(50);
-const class_validator_1 = __webpack_require__(53);
+const tslib_1 = __webpack_require__(4);
+const swagger_1 = __webpack_require__(60);
+const class_validator_1 = __webpack_require__(63);
 const enums_1 = __webpack_require__(47);
-const create_project_dto_1 = __webpack_require__(51);
+const create_project_dto_1 = __webpack_require__(61);
 class UpdateProjectDto extends (0, swagger_1.PartialType)(create_project_dto_1.CreateProjectDto, { skipNullProperties: false }) {
 }
 exports.UpdateProjectDto = UpdateProjectDto;
@@ -1702,15 +1957,15 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 55 */
+/* 65 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.BulkArchiveProjectsDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(50);
-const class_validator_1 = __webpack_require__(53);
+const tslib_1 = __webpack_require__(4);
+const swagger_1 = __webpack_require__(60);
+const class_validator_1 = __webpack_require__(63);
 class BulkArchiveProjectsDto {
 }
 exports.BulkArchiveProjectsDto = BulkArchiveProjectsDto;
@@ -1729,15 +1984,15 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 56 */
+/* 66 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 var _a, _b, _c;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ProjectResponseDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(50);
+const tslib_1 = __webpack_require__(4);
+const swagger_1 = __webpack_require__(60);
 const client_1 = __webpack_require__(43);
 class ProjectResponseDto {
 }
@@ -1777,18 +2032,18 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 57 */
+/* 67 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GetProjectsQueryDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const class_transformer_1 = __webpack_require__(52);
-const class_validator_1 = __webpack_require__(53);
-const swagger_1 = __webpack_require__(50);
-const class_validator_2 = __webpack_require__(53);
+const tslib_1 = __webpack_require__(4);
+const class_transformer_1 = __webpack_require__(62);
+const class_validator_1 = __webpack_require__(63);
+const swagger_1 = __webpack_require__(60);
+const class_validator_2 = __webpack_require__(63);
 const enums_1 = __webpack_require__(47);
 class GetProjectsQueryDto {
 }
@@ -1823,16 +2078,16 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 58 */
+/* 68 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SessionAuthGuard = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const auth_service_1 = __webpack_require__(59);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
+const auth_service_1 = __webpack_require__(53);
 let SessionAuthGuard = class SessionAuthGuard {
     constructor(authService) {
         this.authService = authService;
@@ -1855,81 +2110,19 @@ exports.SessionAuthGuard = SessionAuthGuard = tslib_1.__decorate([
 
 
 /***/ }),
-/* 59 */
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-
-var _a;
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.AuthService = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const argon2 = tslib_1.__importStar(__webpack_require__(60));
-const prisma_service_1 = __webpack_require__(41);
-let AuthService = class AuthService {
-    constructor(prisma) {
-        this.prisma = prisma;
-    }
-    async validateCredentials(email, password) {
-        const user = await this.prisma.user.findUnique({
-            where: { email },
-            select: {
-                id: true,
-                email: true,
-                name: true,
-                passwordHash: true,
-            }
-        });
-        if (!user || !(await argon2.verify(user.passwordHash, password))) {
-            throw new common_1.UnauthorizedException('Неверный email или пароль');
-        }
-        return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-        };
-    }
-    async getCurrentUser(id) {
-        const user = await this.prisma.user.findUnique({
-            where: { id },
-            select: {
-                id: true,
-                email: true,
-                name: true,
-            }
-        });
-        if (!user) {
-            throw new common_1.UnauthorizedException('Пользователь не авторизован');
-        }
-        return user;
-    }
-};
-exports.AuthService = AuthService;
-exports.AuthService = AuthService = tslib_1.__decorate([
-    (0, common_1.Injectable)(),
-    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof prisma_service_1.PrismaService !== "undefined" && prisma_service_1.PrismaService) === "function" ? _a : Object])
-], AuthService);
-
-
-/***/ }),
-/* 60 */
-/***/ ((module) => {
-
-module.exports = require("argon2");
-
-/***/ }),
-/* 61 */
+/* 69 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AuthModule = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const auth_service_1 = __webpack_require__(59);
-const prisma_module_1 = __webpack_require__(48);
-const auth_controller_1 = __webpack_require__(62);
-const session_auth_guard_1 = __webpack_require__(58);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
+const auth_service_1 = __webpack_require__(53);
+const prisma_module_1 = __webpack_require__(58);
+const auth_controller_1 = __webpack_require__(70);
+const session_auth_guard_1 = __webpack_require__(68);
+const session_provider_1 = __webpack_require__(50);
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -1937,30 +2130,41 @@ exports.AuthModule = AuthModule = tslib_1.__decorate([
     (0, common_1.Module)({
         imports: [prisma_module_1.PrismaModule],
         controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, session_auth_guard_1.SessionAuthGuard],
-        exports: [auth_service_1.AuthService, session_auth_guard_1.SessionAuthGuard],
+        providers: [
+            auth_service_1.AuthService,
+            session_auth_guard_1.SessionAuthGuard,
+            session_provider_1.sessionProvider
+        ],
+        exports: [
+            auth_service_1.AuthService,
+            session_auth_guard_1.SessionAuthGuard,
+            session_provider_1.SESSION_MIDDLEWARE
+        ],
     })
 ], AuthModule);
 
 
 /***/ }),
-/* 62 */
+/* 70 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
-var _a, _b, _c;
+var _a, _b, _c, _d, _e;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AuthController = void 0;
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const swagger_1 = __webpack_require__(50);
-const login_dto_1 = __webpack_require__(63);
-const auth_service_1 = __webpack_require__(59);
-const login_reponse_dto_1 = __webpack_require__(64);
-const session_config_1 = __webpack_require__(65);
+const tslib_1 = __webpack_require__(4);
+const common_1 = __webpack_require__(1);
+const swagger_1 = __webpack_require__(60);
+const login_dto_1 = __webpack_require__(71);
+const auth_service_1 = __webpack_require__(53);
+const login_reponse_dto_1 = __webpack_require__(72);
+const session_config_1 = __webpack_require__(52);
+const event_emitter_1 = __webpack_require__(55);
+const session_destroyed_event_1 = __webpack_require__(56);
 let AuthController = class AuthController {
-    constructor(authService) {
+    constructor(authService, eventEmitter) {
         this.authService = authService;
+        this.eventEmitter = eventEmitter;
     }
     async auth(dto, request) {
         const user = await this.authService.validateCredentials(dto.email, dto.password);
@@ -1971,7 +2175,6 @@ let AuthController = class AuthController {
         await new Promise((resolve, reject) => {
             request.session.save((err) => err ? reject(err) : resolve());
         });
-        return user;
     }
     async me(request) {
         const userId = request.session.userId;
@@ -1981,24 +2184,28 @@ let AuthController = class AuthController {
         return this.authService.getCurrentUser(userId);
     }
     async logout(request, response) {
+        const sessionId = request.sessionID;
         await new Promise((resolve, reject) => {
             request.session.destroy((err) => err ? reject(err) : resolve());
         });
         response.clearCookie(session_config_1.SESSION_COOKIE_NAME, session_config_1.SESSION_COOKIE_OPTIONS);
+        this.eventEmitter.emit(session_destroyed_event_1.SESSION_DESTROYED, {
+            sessionId
+        });
     }
 };
 exports.AuthController = AuthController;
 tslib_1.__decorate([
     (0, common_1.Post)('login'),
-    (0, common_1.HttpCode)(200),
+    (0, common_1.HttpCode)(204),
     (0, swagger_1.ApiOperation)({ summary: 'Авторизация пользователя' }),
-    (0, swagger_1.ApiOkResponse)({ type: login_reponse_dto_1.LoginResponseDto }),
+    (0, swagger_1.ApiNoContentResponse)(),
     (0, swagger_1.ApiUnauthorizedResponse)(),
     tslib_1.__param(0, (0, common_1.Body)()),
     tslib_1.__param(1, (0, common_1.Req)()),
     tslib_1.__metadata("design:type", Function),
-    tslib_1.__metadata("design:paramtypes", [typeof (_b = typeof login_dto_1.LoginDto !== "undefined" && login_dto_1.LoginDto) === "function" ? _b : Object, Object]),
-    tslib_1.__metadata("design:returntype", Promise)
+    tslib_1.__metadata("design:paramtypes", [typeof (_c = typeof login_dto_1.LoginDto !== "undefined" && login_dto_1.LoginDto) === "function" ? _c : Object, Object]),
+    tslib_1.__metadata("design:returntype", typeof (_d = typeof Promise !== "undefined" && Promise) === "function" ? _d : Object)
 ], AuthController.prototype, "auth", null);
 tslib_1.__decorate([
     (0, common_1.Get)('me'),
@@ -2020,25 +2227,25 @@ tslib_1.__decorate([
     tslib_1.__param(1, (0, common_1.Res)({ passthrough: true })),
     tslib_1.__metadata("design:type", Function),
     tslib_1.__metadata("design:paramtypes", [Object, Object]),
-    tslib_1.__metadata("design:returntype", typeof (_c = typeof Promise !== "undefined" && Promise) === "function" ? _c : Object)
+    tslib_1.__metadata("design:returntype", typeof (_e = typeof Promise !== "undefined" && Promise) === "function" ? _e : Object)
 ], AuthController.prototype, "logout", null);
 exports.AuthController = AuthController = tslib_1.__decorate([
     (0, swagger_1.ApiTags)('Auth'),
     (0, common_1.Controller)('auth'),
-    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof auth_service_1.AuthService !== "undefined" && auth_service_1.AuthService) === "function" ? _a : Object])
+    tslib_1.__metadata("design:paramtypes", [typeof (_a = typeof auth_service_1.AuthService !== "undefined" && auth_service_1.AuthService) === "function" ? _a : Object, typeof (_b = typeof event_emitter_1.EventEmitter2 !== "undefined" && event_emitter_1.EventEmitter2) === "function" ? _b : Object])
 ], AuthController);
 
 
 /***/ }),
-/* 63 */
+/* 71 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.LoginDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(50);
-const class_validator_1 = __webpack_require__(53);
+const tslib_1 = __webpack_require__(4);
+const swagger_1 = __webpack_require__(60);
+const class_validator_1 = __webpack_require__(63);
 class LoginDto {
 }
 exports.LoginDto = LoginDto;
@@ -2063,14 +2270,14 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 64 */
+/* 72 */
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.LoginResponseDto = void 0;
-const tslib_1 = __webpack_require__(1);
-const swagger_1 = __webpack_require__(50);
+const tslib_1 = __webpack_require__(4);
+const swagger_1 = __webpack_require__(60);
 class LoginResponseDto {
 }
 exports.LoginResponseDto = LoginResponseDto;
@@ -2089,41 +2296,19 @@ tslib_1.__decorate([
 
 
 /***/ }),
-/* 65 */
-/***/ ((__unused_webpack_module, exports) => {
-
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SESSION_COOKIE_OPTIONS = exports.SESSION_COOKIE_NAME = void 0;
-exports.SESSION_COOKIE_NAME = 'taskflow.sid';
-exports.SESSION_COOKIE_OPTIONS = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-};
-
-
-/***/ }),
-/* 66 */
-/***/ ((module) => {
-
-module.exports = require("express-session");
-
-/***/ }),
-/* 67 */
+/* 73 */
 /***/ ((module) => {
 
 module.exports = require("node:buffer");
 
 /***/ }),
-/* 68 */
+/* 74 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/client/runtime/query_compiler_fast_bg.postgresql.js");
 
 /***/ }),
-/* 69 */
+/* 75 */
 /***/ ((module) => {
 
 module.exports = require("@prisma/client/runtime/query_compiler_fast_bg.postgresql.wasm-base64.js");
@@ -2217,19 +2402,16 @@ let exports = __webpack_exports__;
  * This is only a minimal backend to get started.
  */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-const tslib_1 = __webpack_require__(1);
-const common_1 = __webpack_require__(2);
-const core_1 = __webpack_require__(3);
-const app_module_1 = __webpack_require__(4);
-const swagger_1 = __webpack_require__(50);
-const express_session_1 = tslib_1.__importDefault(__webpack_require__(66));
-const config_1 = __webpack_require__(7);
-const session_config_1 = __webpack_require__(65);
+const common_1 = __webpack_require__(1);
+const core_1 = __webpack_require__(2);
+const app_module_1 = __webpack_require__(3);
+const swagger_1 = __webpack_require__(60);
+const session_provider_1 = __webpack_require__(50);
 async function bootstrap() {
     const globalPrefix = 'api';
     const port = process.env.PORT || 3001;
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
-    const config = app.get(config_1.ConfigService);
+    const sessionMiddleware = app.get(session_provider_1.SESSION_MIDDLEWARE);
     app.enableShutdownHooks();
     app.setGlobalPrefix(globalPrefix);
     app.useGlobalPipes(new common_1.ValidationPipe({
@@ -2246,16 +2428,7 @@ async function bootstrap() {
         methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
     });
-    app.use((0, express_session_1.default)({
-        name: session_config_1.SESSION_COOKIE_NAME,
-        secret: config.getOrThrow('SESSION_SECRET'),
-        resave: false,
-        saveUninitialized: false,
-        cookie: {
-            ...session_config_1.SESSION_COOKIE_OPTIONS,
-            maxAge: 1000 * 60 * 60 * 24,
-        },
-    }));
+    app.use(sessionMiddleware);
     const swaggerConfig = new swagger_1.DocumentBuilder()
         .setTitle('TaskFlow API')
         .setDescription('Управление проектами и задачами')
