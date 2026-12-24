@@ -1,23 +1,11 @@
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
-import App from './app/app';
-import {store} from "./app/store/store";
-import {Provider} from "react-redux";
-import {themeSet} from "./app/store/settings-slice";
+import './global.css';
+import { ProjectsApp } from '@taskflow/projects';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
-
-try {
-  const savedTheme = localStorage.getItem('taskflow-theme');
-
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    store.dispatch(themeSet(savedTheme));
-  }
-} catch {
-  console.warn('Не удалось инициализировать сохраненную тему')
-}
 
 async function bootstrap(): Promise<void> {
   if (
@@ -33,9 +21,9 @@ async function bootstrap(): Promise<void> {
 
   root.render(
     <StrictMode>
-      <Provider store={store}>
-        <App/>
-      </Provider>
+      <ProjectsApp config={{
+        apiUrl: new URL('/api/', window.location.origin).href,
+      }}/>
     </StrictMode>
   );
 }

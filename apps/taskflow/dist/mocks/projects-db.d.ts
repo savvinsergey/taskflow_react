@@ -1,4 +1,4 @@
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 export type ProjectChanges = Partial<Pick<Project, 'name' | 'description' | 'status'>>;
 export declare function getProjectsSnapshot(): Project[];
 export declare function resetProjectsDb(): void;

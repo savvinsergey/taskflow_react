@@ -1,0 +1,46 @@
+@reference "../../../styles.css";
+@layer components {
+  :where(.projects-app) {
+    .page-layout {
+      @apply max-w-[1160px] m-[0_auto] p-[56px_28px_80px];
+    }
+
+    .page-layout--embedded {
+      max-width: none;
+      padding: clamp(14px, 3vw, 36px);
+      border-radius: 24px;
+    }
+
+    .page-layout--embedded .page-layout__header {
+      margin-bottom: 24px;
+    }
+
+    .page-layout--embedded .page-layout__title {
+      font-size: clamp(23px, 3vw, 32px);
+    }
+
+    .page-layout__header {
+      @apply flex items-center justify-between gap-6 mb-[36px];
+    }
+
+    .page-layout__title {
+      @apply text-[clamp(28px,_4vw,_38px)] tracking-[-1.3px] font-[750];
+    }
+
+    .page-layout__subtitle {
+      @apply text-base text-[var(--text-secondary)] mt-1.5;
+    }
+
+    @media (max-width: 600px) {
+      .page-layout:not(.page-layout--embedded) {
+        @apply p-[28px_16px_48px];
+      }
+
+      .page-layout__header {
+        @apply items-start flex-col mb-6;
+      }
+
+    }
+  }
+}
+

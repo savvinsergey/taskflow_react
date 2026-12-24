@@ -8,8 +8,13 @@ import { server } from '../mocks/server';
 import { routes } from './routes';
 import type { CurrentUser } from 'contracts';
 
-// Rspack registers the remote in the browser. These tests do not load the analytics remote.
-vi.mock('../mf', () => ({ lazyProvider: vi.fn() }));
+vi.mock('../mf', () => ({
+  lazyProvider: vi.fn(() => {
+    return function MockRemote() {
+      return <div data-testid="mock-remote" />;
+    };
+  }),
+}));
 
 const currentUser: CurrentUser = {
   id: '11111111-1111-4111-8111-111111111111',

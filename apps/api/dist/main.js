@@ -2423,6 +2423,7 @@ async function bootstrap() {
         origin: [
             'http://localhost:8100', // Shell
             'http://localhost:8101', // Analytics
+            'http://localhost:8102', // Projects
         ],
         credentials: true,
         methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],

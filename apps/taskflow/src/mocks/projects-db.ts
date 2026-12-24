@@ -1,4 +1,4 @@
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 import { projects as initialProjects } from '../app/projects.mock';
 import { generateProjects } from './generate-projects';
 

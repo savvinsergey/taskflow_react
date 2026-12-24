@@ -1,3 +1,3 @@
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 export declare function generateProjects(count: number): Project[];
 //# sourceMappingURL=generate-projects.d.ts.map

@@ -9,7 +9,7 @@ import {
   updateProject
 } from "./projects-db";
 import {PathParams} from "msw";
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 
 export const handlers = [
   http.get('/api/projects', async ({ request }) => {

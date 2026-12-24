@@ -1,1 +1,1 @@
-{"version":3,"file":"projects.mock.d.ts","sourceRoot":"","sources":["../../src/app/projects.mock.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,MAAM,qBAAqB,CAAC;AAEnD,eAAO,MAAM,QAAQ,EAAE,OAAO,EA+B7B,CAAC"}
+{"version":3,"file":"projects.mock.d.ts","sourceRoot":"","sources":["../../src/app/projects.mock.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,MAAM,WAAW,CAAC;AAEzC,eAAO,MAAM,QAAQ,EAAE,OAAO,EA+B7B,CAAC"}

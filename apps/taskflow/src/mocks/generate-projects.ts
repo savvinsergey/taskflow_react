@@ -1,4 +1,4 @@
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 
 export function generateProjects(count: number): Project[] {
   return Array.from({ length: count }, (_, index) => ({

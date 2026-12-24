@@ -1,17 +1,20 @@
 import '@testing-library/jest-dom/vitest';
-import {act, render, screen, waitFor} from '@testing-library/react';
-import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import App from './app';
-import userEvent from "@testing-library/user-event";
-import {makeStore} from "./store/store";
-import {Provider} from "react-redux";
-import {server} from "../mocks/server";
-import {http, HttpResponse} from "msw/http";
-import {projects} from "./projects.mock";
-import {massArchiveProjects} from "../mocks/projects-db";
-import { projectsApi } from '../entities/project';
+import { ProjectsApp } from '@taskflow/projects';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('App', () => {
+import { server } from '../mocks/server';
+import { massArchiveProjects } from '../mocks/projects-db';
+import { projects } from './projects.mock';
+
+function renderProjectsApp() {
+  const apiUrl = new URL('/api/', window.location.origin).href;
+  return render(<ProjectsApp config={{ apiUrl }} />);
+}
+
+describe('ProjectsApp', () => {
   let resizeGrid: (width: number) => void;
 
   beforeEach(() => {
@@ -40,7 +43,7 @@ describe('App', () => {
   });
 
   it('перегруппировывает карточки при изменении ширины сетки', async () => {
-    const { container } = render(<Provider store={makeStore()}><App /></Provider>);
+    const { container } = renderProjectsApp();
     await screen.findByRole('heading', { name: 'Website redesign' });
     const resize = resizeGrid;
     for (const [width, columns] of [[992, 3], [991, 2], [655, 1], [656, 2]]) {
@@ -52,20 +55,38 @@ describe('App', () => {
   });
 
   it('should render successfully', () => {
-    const { baseElement } = render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    const { baseElement } = renderProjectsApp();
     expect(baseElement).toBeTruthy();
   });
 
+  it('в Shell оставляет одну шапку приложения и локальный переключатель темы', async () => {
+    const user = userEvent.setup();
+    const apiUrl = new URL('/api/', window.location.origin).href;
+    const originalTheme = document.documentElement.dataset.theme;
+    const saved = localStorage.getItem('taskflow-theme');
+    try {
+      localStorage.setItem('taskflow-theme', 'light');
+      render(
+        <main>
+          <h1>TaskFlow</h1>
+          <ProjectsApp mode="embedded" config={{ apiUrl }} />
+        </main>
+      );
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('heading', { level: 2, name: 'Управление проектами' })).toBeVisible();
+      const button = screen.getByRole('button', { name: 'Изменить тему' });
+      await user.click(button);
+      expect(button.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark');
+      expect(document.documentElement.dataset.theme).toBe(originalTheme);
+    } finally {
+      if (saved === null) localStorage.removeItem('taskflow-theme');
+      else localStorage.setItem('taskflow-theme', saved);
+    }
+  });
+
   it('отображает основной заголовок', () => {
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     expect(
       screen.getByRole('heading', { name: 'TaskFlow', level: 1 })
@@ -75,11 +96,7 @@ describe('App', () => {
   it('показывает только избранный проект', async () => {
     const user = userEvent.setup();
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Mobile application',
@@ -125,11 +142,7 @@ describe('App', () => {
   it('обновляет счётчик при выборе и снятии выбора проектов', async () => {
     const user = userEvent.setup();
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Mobile application',
@@ -161,11 +174,7 @@ describe('App', () => {
   it('массово архивирует проекты', async () => {
     const user = userEvent.setup();
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Mobile application',
@@ -215,11 +224,7 @@ describe('App', () => {
       )
     );
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
 
@@ -240,11 +245,7 @@ describe('App', () => {
       )
     );
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
 
@@ -283,11 +284,7 @@ describe('App', () => {
       })
     );
 
-    render(
-      <Provider store={makeStore()}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Website redesign',
@@ -342,7 +339,7 @@ describe('App', () => {
     ).toBeEnabled();
   });
 
-  it('карточка исчезает при успешном архивировании', async () => {
+  it('скрывает карточку до ответа сервера и показывает проект в архиве после сохранения', async () => {
     const user = userEvent.setup();
 
     let releaseResponse!: () => void;
@@ -363,13 +360,7 @@ describe('App', () => {
       })
     );
 
-    const store = makeStore();
-
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Website redesign',
@@ -407,26 +398,21 @@ describe('App', () => {
       await screen.findByText('Выбрано: 0')
     ).toBeInTheDocument();
 
-    await waitFor(
-      () => {
-        const query = projectsApi.endpoints.getProjects.select({
-          search: '',
-        })(store.getState());
-
-        expect(query.status).toBe('fulfilled');
-        expect(
-          query.data?.find((project) => project.name === 'Website redesign')
-            ?.status
-        ).toBe('archived');
-      },
-      { timeout: 3000 }
-    );
+    await waitFor(() => {
+      expect(screen.queryByText('Обновляем список…')).not.toBeInTheDocument();
+    }, { timeout: 3000 });
 
     expect(
-      screen.queryByRole('heading', {
-        name: 'Website redesign',
-      })
+      screen.queryByRole('heading', { name: 'Website redesign' })
     ).not.toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Статус' }),
+      'archived'
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Website redesign' })
+    ).toBeInTheDocument();
 
     expect(
       screen.queryByRole('alert')
@@ -435,13 +421,8 @@ describe('App', () => {
 
   it('показывает ошибку занятого названия и позволяет исправить его', async () => {
     const user = userEvent.setup();
-    const store = makeStore();
 
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await screen.findByRole('heading', {
       name: 'Website redesign',
@@ -495,13 +476,8 @@ describe('App', () => {
 
   it('успех восстановления', async () => {
     const user = userEvent.setup();
-    const store = makeStore();
 
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await user.selectOptions(
       await screen.findByRole('combobox', { name: 'Статус' }),
@@ -538,7 +514,6 @@ describe('App', () => {
 
   it('ошибка восстановления', async () => {
     const user = userEvent.setup();
-    const store = makeStore();
 
     server.use(
       http.patch('/api/projects/:id', () =>
@@ -546,11 +521,7 @@ describe('App', () => {
       )
     );
 
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>
-    );
+    renderProjectsApp();
 
     await user.selectOptions(
       await screen.findByRole('combobox', { name: 'Статус' }),

@@ -1,3 +1,3 @@
-import type { Project } from '../entities/project';
+import type { Project } from 'contracts';
 export declare const projects: Project[];
 //# sourceMappingURL=projects.mock.d.ts.map

@@ -9,10 +9,15 @@ import { registerRemotes, loadRemote } from '@module-federation/runtime';
 const PROVIDERS: Array<{ alias: string; name: string; entry: string }> =
   [
   {
-    "alias": "analytics",
-    "name": "analytics",
-    "entry": "http://localhost:8101/remoteEntry.js"
-  }
+    alias: "analytics",
+    name: "analytics",
+    entry: "http://localhost:8101/remoteEntry.js"
+  },
+  {
+    alias: 'projects',
+    name: 'projects_remote',
+    entry: 'http://localhost:8102/remoteEntry.js',
+  },
 ];
 
 // `type` is omitted so the federation runtime auto-detects the entry format.

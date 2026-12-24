@@ -1,0 +1,49 @@
+@reference "../styles.css";
+
+@layer components {
+  :where(.projects-app) {
+    .request-state {
+      @apply flex min-h-64 flex-col items-center justify-center gap-3 rounded-[18px] border border-[var(--border-color)] bg-[var(--surface-bg)] px-6 py-12 text-center;
+    }
+
+    .request-state__title {
+      @apply text-lg font-semibold text-[var(--text-primary)];
+    }
+
+    .request-state__description {
+      @apply max-w-md text-sm text-[var(--text-secondary)] [overflow-wrap:anywhere];
+    }
+
+    .request-state__spinner {
+      @apply mb-2 size-10 animate-spin rounded-full border-[3px] border-[var(--border-color)] border-t-[var(--focus-color)] motion-reduce:animate-none;
+    }
+
+    .request-state__icon {
+      @apply mb-2 flex size-12 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger-text)];
+    }
+
+    .request-state__actions {
+      @apply mt-3;
+    }
+
+    .request-state--error {
+      @apply border-[var(--error-border)];
+    }
+
+    .app-notice {
+      @apply mb-5 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium [overflow-wrap:anywhere];
+    }
+
+    .app-notice--updating {
+      @apply border-[var(--border-color)] bg-[var(--surface-bg)] text-[var(--text-secondary)];
+    }
+
+    .app-notice--error {
+      @apply border-[var(--error-border)] bg-[var(--danger-bg)] text-[var(--danger-text)];
+    }
+
+    .app-notice__spinner {
+      @apply size-4 shrink-0 animate-spin rounded-full border-2 border-[var(--border-color)] border-t-[var(--focus-color)] motion-reduce:animate-none;
+    }
+  }
+}

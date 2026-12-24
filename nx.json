@@ -95,7 +95,8 @@
       "library": {
         "style": "css",
         "linter": "eslint",
-        "globalCss": true
+        "globalCss": true,
+        "unitTestRunner": "vitest"
       }
     },
     "@nx/next": {
