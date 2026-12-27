@@ -11,6 +11,7 @@ import {
   beforeEach,
   afterAll,
 } from '@jest/globals';
+import { SessionAuthGuard } from '../src/auth/guards/session-auth.guard';
 import { AppModule } from '../src/app/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -21,7 +22,11 @@ describe('Projects API', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      // Здесь проверяем Projects API и PostgreSQL независимо от сессии.
+      .overrideGuard(SessionAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     app = moduleRef.createNestApplication();
 
@@ -111,6 +116,44 @@ describe('Projects API', () => {
       name: 'Website redesign',
       description: 'Первый проект',
     });
+  });
+
+  it('при двух параллельных PATCH одной версии сохраняет ровно одно изменение', async () => {
+    const project = await prisma.project.create({
+      data: { name: 'Original', description: 'Initial description' },
+    });
+    const edits = [
+      { name: 'First edit', description: 'First description' },
+      { name: 'Second edit', description: 'Second description' },
+    ];
+
+    const responses = await Promise.all(
+      edits.map((edit) =>
+        request(app.getHttpServer())
+          .patch(`/api/projects/${project.id}`)
+          .send({ ...edit, version: project.version })
+      )
+    );
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+
+    // Порядок завершения запросов не определяет победителя.
+    const winner = responses.findIndex(({ status }) => status === 200);
+    const expected = {
+      id: project.id,
+      ...edits[winner],
+      version: project.version + 1,
+    };
+    expect(responses[winner].body).toMatchObject(expected);
+    expect(responses[1 - winner].body).toMatchObject({
+      code: 'PROJECT_VERSION_CONFLICT',
+      currentProject: expected,
+    });
+
+    const saved = await prisma.project.findUniqueOrThrow({
+      where: { id: project.id },
+    });
+    expect(saved).toMatchObject(expected);
   });
 
   it('откатывает массовое архивирование, если один из ID не существует', async () => {

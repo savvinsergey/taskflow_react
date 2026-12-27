@@ -3,6 +3,23 @@
   :where(.projects-app) {
     .project-form {
       @apply bg-[var(--surface-bg)] p-7 border border-[var(--border-color)] rounded-[18px] shadow-[0_8px_28px_var(--form-shadow)];
+
+      container-type: inline-size;
+      container-name: project-form;
+
+      @container project-form (max-width: 540px) {
+        .project-form__conflict {
+          @apply gap-3 p-4;
+        }
+
+        .project-form__conflict-actions {
+          @apply flex-col;
+
+          > button {
+            @apply w-full;
+          }
+        }
+      }
     }
 
     .project-form__heading {
@@ -13,32 +30,8 @@
       @apply text-sm text-[var(--text-secondary)] mb-6;
     }
 
-    .project-form__field {
-      @apply grid gap-2 mb-5;
-    }
-
-    .project-form__label {
-      @apply font-semibold text-sm;
-    }
-
-    .project-form__input {
-      @apply w-full text-[var(--text-primary)] py-3 px-3.5 border border-[var(--input-border)] rounded-[10px] bg-[var(--input-bg)] [transition:border-color_150ms];
-    }
-
-    .project-form__input::placeholder {
-      @apply text-[var(--placeholder-color)];
-    }
-
-    .project-form__input:focus {
-      @apply border-[var(--focus-color)];
-    }
-
-    .project-form__input[aria-invalid=true] {
-      @apply border-[var(--error-border)];
-    }
-
-    .project-form__textarea {
-      @apply min-h-28 resize-y;
+    .project-form__fields {
+      @apply grid gap-5;
     }
 
     .project-form__error {
@@ -57,20 +50,72 @@
     }
 
 
-    .project-form__error--server {
-      @apply my-4 rounded-xl border border-[var(--error-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm [overflow-wrap:anywhere];
+    .project-form__conflict {
+      @apply my-5 grid gap-4 rounded-2xl border p-5;
+
+      background: color-mix(
+              in srgb,
+              #f59e0b 9%,
+              var(--surface-bg)
+      );
+
+      border-color: color-mix(
+              in srgb,
+              #f59e0b 45%,
+              var(--border-color)
+      );
     }
 
-    .project-form__input {
-      &:disabled {
-        @apply cursor-not-allowed bg-[var(--secondary-bg)] text-[var(--text-secondary)] opacity-75;
+    .project-form__conflict-header {
+      @apply flex items-start gap-3;
+    }
+
+    .project-form__conflict-icon {
+      @apply flex size-9 shrink-0 items-center justify-center
+      rounded-full bg-amber-400 text-lg font-bold text-amber-950;
+    }
+
+    .project-form__conflict-title {
+      @apply m-0 text-base font-semibold
+      text-[var(--text-primary)];
+    }
+
+    .project-form__conflict-message {
+      @apply mt-1 mb-0 text-sm leading-6
+      text-[var(--text-secondary)];
+    }
+
+    .project-form__conflict-preview {
+      @apply grid min-w-0 gap-2 rounded-xl border
+      border-[var(--border-color)]
+      bg-[var(--surface-bg)] p-4
+      text-sm text-[var(--text-primary)]
+      [overflow-wrap:anywhere];
+
+      p {
+        @apply m-0 whitespace-pre-wrap leading-6
+        text-[var(--text-secondary)];
       }
     }
 
-    .project-form__spinner {
-      @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none;
+    .project-form__conflict-meta {
+      @apply mb-1 flex items-center justify-between
+      gap-3 text-xs font-semibold
+      text-[var(--text-secondary)];
     }
 
+    .project-form__conflict-version {
+      @apply rounded-md bg-[var(--secondary-bg)]
+      px-2 py-1 font-mono;
+    }
+
+    .project-form__conflict-actions {
+      @apply flex flex-wrap justify-end gap-2.5;
+    }
+
+    .project-form__error--server {
+      @apply my-4 rounded-xl border border-[var(--error-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm [overflow-wrap:anywhere];
+    }
 
     .project-form__heading {
       @apply font-semibold;
@@ -80,18 +125,8 @@
       @apply [overflow-wrap:anywhere];
     }
 
-    .project-form__input {
-      &:focus-visible {
-        @apply outline-2 outline-offset-2 outline-[var(--focus-color)];
-      }
-
-      &[aria-invalid='true']:focus-visible {
-        @apply outline-[var(--error-border)];
-      }
-    }
-
     @media (max-width: 420px) {
-      .project-form__actions > .button {
+      .project-form__actions > button {
         @apply w-full;
       }
     }

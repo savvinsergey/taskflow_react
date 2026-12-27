@@ -1,5 +1,4 @@
 import type { Project } from 'contracts';
-import './project-status-badge.css';
 interface ProjectStatusBadgeProps {
     status: Project['status'];
 }

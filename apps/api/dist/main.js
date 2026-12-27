@@ -1161,7 +1161,10 @@ let ProjectsService = class ProjectsService {
         }
         try {
             const project = await this.prisma.project.update({
-                where: { id },
+                where: {
+                    id,
+                    version: dto.version
+                },
                 data: {
                     ...(dto.name !== undefined && { name: dto.name }),
                     ...(dto.description !== undefined && {
@@ -1177,7 +1180,26 @@ let ProjectsService = class ProjectsService {
         catch (error) {
             if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
                 error.code === 'P2025') {
-                throw new common_1.NotFoundException('Проект не найден');
+                const projectExisted = await this.prisma.project.findUnique({
+                    where: { id }
+                });
+                if (!projectExisted) {
+                    throw new common_1.NotFoundException('Проект не найден');
+                }
+                throw new common_1.ConflictException({
+                    code: 'PROJECT_VERSION_CONFLICT',
+                    message: 'Проект был изменён другим пользователем',
+                    currentProject: (0, project_mapper_1.toProject)(projectExisted),
+                });
+            }
+            if (error instanceof client_1.Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2002') {
+                throw new common_1.ConflictException({
+                    message: 'Проект с таким названием уже существует',
+                    fieldErrors: {
+                        name: 'Проект с таким названием уже существует',
+                    },
+                });
             }
             throw error;
         }
@@ -1954,6 +1976,12 @@ tslib_1.__decorate([
     (0, class_validator_1.IsEnum)(enums_1.ProjectStatus),
     tslib_1.__metadata("design:type", typeof (_a = typeof enums_1.ProjectStatus !== "undefined" && enums_1.ProjectStatus) === "function" ? _a : Object)
 ], UpdateProjectDto.prototype, "status", void 0);
+tslib_1.__decorate([
+    (0, swagger_1.ApiProperty)({ example: 1 }),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    tslib_1.__metadata("design:type", Number)
+], UpdateProjectDto.prototype, "version", void 0);
 
 
 /***/ }),

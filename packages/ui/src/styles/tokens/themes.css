@@ -1,0 +1,24 @@
+[data-theme="dark"] {
+    --tf-color-background: var(--tf-gray-900);
+    --tf-color-surface: var(--tf-gray-800);
+
+    --tf-color-text-primary: var(--tf-white);
+    --tf-color-text-secondary: var(--tf-gray-400);
+
+    --tf-color-border: var(--tf-gray-600);
+    --tf-color-error-text: var(--tf-red-300);
+
+    --tf-color-primary: var(--tf-blue-600);
+    --tf-color-primary-hover: var(--tf-blue-700);
+
+    --tf-color-neutral-text: var(--tf-gray-200);
+    --tf-color-neutral-subtle: color-mix(in srgb, var(--tf-color-neutral-text) 12%, var(--tf-color-surface));
+    --tf-color-success-text: var(--tf-green-300);
+    --tf-color-success-subtle: color-mix(in srgb, var(--tf-color-success-text) 12%, var(--tf-color-surface));
+    --tf-color-warning-text: var(--tf-amber-300);
+    --tf-color-warning-subtle: color-mix(in srgb, var(--tf-color-warning-text) 12%, var(--tf-color-surface));
+    --tf-color-danger-text: var(--tf-color-error-text);
+    --tf-color-danger-subtle: color-mix(in srgb, var(--tf-color-danger-text) 12%, var(--tf-color-surface));
+    --tf-color-info-text: var(--tf-blue-300);
+    --tf-color-info-subtle: color-mix(in srgb, var(--tf-color-info-text) 12%, var(--tf-color-surface));
+}

@@ -1,21 +1,28 @@
 import type { Project } from 'contracts';
-import './project-status-badge.css';
+import { Badge, type BadgeVariant } from '@taskflow/ui';
 
 interface ProjectStatusBadgeProps {
   status: Project['status'];
 }
 
+const statusConfig = {
+  active: {
+    variant: 'success',
+    label: 'Активный',
+  },
+  archived: {
+    variant: 'neutral',
+    label: 'Архивный',
+  },
+} satisfies Record<
+  Project['status'],
+  {
+    variant: BadgeVariant;
+    label: string;
+  }
+>;
+
 export function ProjectStatusBadge({ status }: ProjectStatusBadgeProps) {
-  const statusClassName =
-    status === 'active'
-      ? 'project-status-badge--active'
-      : 'project-status-badge--archived';
-
-  const label = status === 'active' ? 'Активный' : 'Архивный';
-
-  return (
-    <span className={`project-status-badge ${statusClassName}`}>
-      {label}
-    </span>
-  );
+  const { variant, label } = statusConfig[status];
+  return <Badge variant={variant} size="sm" dot>{label}</Badge>
 }

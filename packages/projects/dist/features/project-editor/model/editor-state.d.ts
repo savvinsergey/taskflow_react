@@ -3,6 +3,6 @@ export type EditorState = {
     mode: 'create';
 } | {
     mode: 'edit';
-    projectId: Project['id'];
+    project: Pick<Project, 'id' | 'name' | 'description' | 'version'>;
 } | null;
 //# sourceMappingURL=editor-state.d.ts.map

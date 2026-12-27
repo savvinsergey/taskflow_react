@@ -5,12 +5,13 @@
       @apply min-w-0 rounded-[18px] outline-2 outline-transparent outline-offset-[2px] [transition:outline-color_150ms];
     }
 
-    .project-card__header {
-      @apply flex items-start justify-between flex-wrap gap-3 mb-4;
+    .project-card__container {
+      @apply h-full;
+      container-type: inline-size;
     }
 
     .project-card__title {
-      @apply flex-[1_1_160px] text-[19px] leading-[1.35] tracking-[-0.35px] [overflow-wrap:anywhere];
+      @apply flex-1 min-w-0 text-[19px] leading-[1.35] tracking-[-0.35px] [overflow-wrap:anywhere];
     }
 
     .project-card__description {
@@ -23,10 +24,6 @@
 
     .project-card__count strong {
       @apply text-[var(--text-strong)] text-[18px] mr-1.5;
-    }
-
-    .project-card__actions {
-      @apply flex flex-wrap gap-2 border-t border-[var(--divider-color)] mt-5 pt-4.5;
     }
 
     .project-card__favorite-button {
@@ -54,7 +51,7 @@
     }
 
     .project-card__selection-label {
-      @apply flex items-center cursor-pointer font-semibold gap-2.5 min-h-11 mt-4.5 py-2.5 px-3 border border-[var(--border-color)] rounded-[10px] bg-[var(--input-bg)] text-[var(--label-color)] text-[13px];
+      @apply flex items-center cursor-pointer font-semibold gap-2.5 min-h-11 py-2.5 px-3 border border-[var(--border-color)] rounded-[10px] bg-[var(--input-bg)] text-[var(--label-color)] text-[13px];
     }
 
     .project-card__selection-label:hover {
@@ -76,15 +73,6 @@
 
     .project-card__spinner {
       @apply size-3.5 shrink-0 animate-spin rounded-full border-2 border-[var(--border-color)] border-t-[var(--focus-color)] motion-reduce:animate-none;
-    }
-
-
-    .project-card > .card {
-      @apply flex h-full flex-col;
-    }
-
-    .project-card__description {
-      @apply flex-1;
     }
 
     .project-card__selection-label {
@@ -117,11 +105,20 @@
       @apply outline-[var(--focus-color)];
     }
 
-    @media (max-width: 420px) {
-      .project-card__actions > .button {
-        @apply flex-[1_1_100%];
+    .project-card__actions > button {
+      @apply flex-auto;
+    }
+
+    @container (max-width: 270px) {
+      .project-card__actions > button {
+        @apply basis-full;
+      }
+
+      .project-card__title {
+        @apply basis-full;
       }
     }
+
   }
 }
 

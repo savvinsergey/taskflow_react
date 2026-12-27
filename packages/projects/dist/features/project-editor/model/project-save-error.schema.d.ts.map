@@ -1,1 +1,1 @@
-{"version":3,"file":"project-save-error.schema.d.ts","sourceRoot":"","sources":["../../../../src/features/project-editor/model/project-save-error.schema.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,CAAC,EAAE,MAAM,KAAK,CAAC;AAExB,eAAO,MAAM,sBAAsB;;;;;;;iBAOjC,CAAC"}
+{"version":3,"file":"project-save-error.schema.d.ts","sourceRoot":"","sources":["../../../../src/features/project-editor/model/project-save-error.schema.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,CAAC,EAAE,MAAM,KAAK,CAAC;AAGxB,eAAO,MAAM,sBAAsB;;;;;;;iBAOjC,CAAC;AAEH,eAAO,MAAM,4BAA4B;;;;;;;;;;;;iBAOvC,CAAC"}

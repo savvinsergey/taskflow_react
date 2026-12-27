@@ -40,7 +40,7 @@ export function useProjectsPage() {
 
   const editorState = editor.editor;
   const initialFormValues = editorState?.mode === 'edit'
-    ? projects.find(({ id }) => id === editorState.projectId)
+    ? editorState.project
     : undefined;
 
   const submitLabel = editorState?.mode === 'edit'

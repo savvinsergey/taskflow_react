@@ -33,6 +33,7 @@ module.exports = {
   rootDir: __dirname,
   testEnvironment: 'node',
   testMatch: ['<rootDir>/test/**/*.integration.spec.ts'],
+  transformIgnorePatterns: ["/node_modules/(?!@nestjs/(event-emitter|config)/)"],
   transform: {
     '^.+\\.[tj]s$': [
       '@swc/jest',

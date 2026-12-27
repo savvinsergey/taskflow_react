@@ -1,0 +1,4 @@
+.input {
+  composes: control from '../../styles/modules/field-control.module.css';
+  min-height: 40px;
+}

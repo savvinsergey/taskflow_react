@@ -12,6 +12,8 @@ describe('ProjectForm', () => {
     render(
       <ProjectForm
         isSubmitting={false}
+        conflictProject={null}
+        onAcceptServerVersion={vi.fn()}
         saveError={null}
         submitLabel="Создать"
         onSubmit={onSubmit}
@@ -42,10 +44,12 @@ describe('ProjectForm', () => {
     render(
       <ProjectForm
         isSubmitting={false}
+        conflictProject={null}
         saveError={null}
         submitLabel="Создать"
         onSubmit={onSubmit}
         onCancel={vi.fn()}
+        onAcceptServerVersion={vi.fn()}
       />
     );
 
@@ -66,7 +70,9 @@ describe('ProjectForm', () => {
     expect(onSubmit).toHaveBeenCalledWith({
       name: 'Новый сайт',
       description: 'Обновление интерфейса',
-    });
+    },
+      'default'
+    );
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });

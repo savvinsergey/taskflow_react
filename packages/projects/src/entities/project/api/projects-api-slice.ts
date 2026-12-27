@@ -59,10 +59,13 @@ export const projectsApi = createApi({
         error ? [] : [{ type: 'Project', id: 'LIST' }],
     }),
     updateProject: builder.mutation<Project, UpdateProjectInput>({
-      query: ({ id, changes }) => ({
+      query: ({ id, version, changes }) => ({
         url: `projects/${id}`,
         method: 'PATCH',
-        body: changes,
+        body: {
+          ...changes,
+          version
+        },
       }),
       invalidatesTags: (_result, error) =>
         error ? [] : [{ type: 'Project', id: 'LIST' }],

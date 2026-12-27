@@ -107,7 +107,10 @@ export class ProjectsService {
 
     try {
       const project = await this.prisma.project.update({
-        where: { id },
+        where: {
+          id,
+          version: dto.version
+        },
         data: {
           ...(dto.name !== undefined && { name: dto.name }),
           ...(dto.description !== undefined && {
@@ -128,7 +131,31 @@ export class ProjectsService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2025'
       ) {
-        throw new NotFoundException('Проект не найден');
+        const projectExisted = await this.prisma.project.findUnique({
+          where: { id }
+        });
+
+        if (!projectExisted) {
+          throw new NotFoundException('Проект не найден');
+        }
+
+        throw new ConflictException({
+          code: 'PROJECT_VERSION_CONFLICT',
+          message: 'Проект был изменён другим пользователем',
+          currentProject: toProject(projectExisted),
+        });
+      }
+
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException({
+          message: 'Проект с таким названием уже существует',
+          fieldErrors: {
+            name: 'Проект с таким названием уже существует',
+          },
+        });
       }
 
       throw error;

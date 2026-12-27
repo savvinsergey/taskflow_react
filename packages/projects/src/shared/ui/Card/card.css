@@ -1,9 +1,0 @@
-@reference "../../../styles.css";
-@layer components {
-  :where(.projects-app) {
-    .card {
-      @apply h-full p-6 bg-[var(--surface-bg)] border border-[var(--border-color)] rounded-[18px] shadow-[0_3px_12px_var(--card-shadow)];
-    }
-  }
-}
-

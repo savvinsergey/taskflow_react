@@ -14,6 +14,9 @@
     },
     {
       "path": "./packages/projects"
+    },
+    {
+      "path": "./packages/ui"
     }
   ]
 }

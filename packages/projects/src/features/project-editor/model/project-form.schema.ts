@@ -13,3 +13,14 @@ export const projectFormSchema = z.object({
 });
 
 export type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+export const projectSnapshotSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  version: z.number().int().positive(),
+});
+
+export type ProjectSnapshot = z.infer<
+  typeof projectSnapshotSchema
+>;

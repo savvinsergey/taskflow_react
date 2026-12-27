@@ -1,0 +1,34 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tf-space-2);
+  min-width: 0;
+  color: var(--tf-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  justify-self: start;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--tf-color-text-secondary);
+}
+
+.hint,
+.error {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.error,
+.required {
+  color: var(--tf-color-error-text);
+}
+
+.error {
+  font-weight: 500;
+}

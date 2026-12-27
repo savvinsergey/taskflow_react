@@ -9,8 +9,8 @@ interface ProjectCardProps {
     onToggleFavorite: (id: Project['id']) => void;
     onDelete: (id: Project['id']) => void;
     onArchive: (id: Project['id']) => void;
-    onRestore: (id: Project['id']) => void;
-    onEdit: (id: Project['id']) => void;
+    onRestore: (id: Project['id'], version: Project['version']) => void;
+    onEdit: (project: Project) => void;
 }
 export declare const ProjectCard: import("react").MemoExoticComponent<({ project, isFavorite, isSelected, isBusy, onDelete, onArchive, onRestore, onEdit, onToggleSelection, onToggleFavorite }: ProjectCardProps) => import("react").JSX.Element>;
 export {};

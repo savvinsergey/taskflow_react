@@ -7,6 +7,7 @@ export type CreateProjectInput = Pick<
 
 export interface UpdateProjectInput {
   id: Project['id'];
+  version: Project['version'];
   changes: Partial<
     Pick<Project, 'name' | 'description' | 'status'>
   >;

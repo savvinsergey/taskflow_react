@@ -74,11 +74,11 @@ export function useProjectsActions({
   )
 
   const restoreProject = useCallback(
-    async (id: Project['id']): Promise<void> => {
+    async (id: Project['id'], version: Project['version']): Promise<void> => {
       setActionError(null);
 
       try {
-        await triggerRestore({ id, changes: { status: 'active' }}).unwrap();
+        await triggerRestore({ id, version, changes: { status: 'active' }}).unwrap();
 
         dispatch(visibleProjectsDeselected([id]));
       } catch {

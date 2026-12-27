@@ -1,5 +1,4 @@
-import {Button} from "../../../shared/ui/Button";
-
+import { Button } from '@taskflow/ui';
 
 interface ProjectsSelectionToolbarProps {
   selectedCount: number;

@@ -3,8 +3,8 @@ export declare function useProjectsPage(): {
     query: {
         hasData: boolean;
         status: import("@reduxjs/toolkit/query").QueryStatus.uninitialized;
-        error?: undefined | undefined;
         data?: undefined | undefined;
+        error?: undefined | undefined;
         fulfilledTimeStamp?: undefined | undefined;
         originalArgs?: undefined | undefined;
         requestId?: undefined | undefined;
@@ -97,16 +97,23 @@ export declare function useProjectsPage(): {
         refetch: () => import("@reduxjs/toolkit/query").QueryActionCreatorResult<import("@reduxjs/toolkit/query").QueryDefinition<import("../../../../entities/project/api/projects-api-slice").GetProjectsArgs, import("@reduxjs/toolkit/query").BaseQueryFn<string | import("@reduxjs/toolkit/query").FetchArgs, unknown, import("@reduxjs/toolkit/query").FetchBaseQueryError>, "Project", Project[], "projectsApi", unknown>>;
     };
     editor: {
-        initialFormValues: Project | undefined;
+        initialFormValues: Pick<Project, "id" | "version" | "name" | "description"> | undefined;
         submitLabel: string;
         editor: import("../../../../features/project-editor").EditorState;
         saveError: string | null;
         isSubmitting: boolean;
         updatingId: string | undefined;
+        conflictProject: {
+            id: string;
+            name: string;
+            description: string;
+            version: number;
+        } | null;
+        acceptServerVersion: () => void;
         openCreate: () => void;
-        openEdit: (projectId: Project["id"]) => void;
+        openEdit: (project: Project) => void;
         close: () => void;
-        save: (values: import("../../../../features/project-editor").ProjectFormValues) => Promise<import("../../../../features/project-editor").ProjectSaveResult>;
+        save: (values: import("../../../../features/project-editor").ProjectFormValues, mode?: import("../../../../features/project-editor/model/hooks/use-project-editor").SaveMode) => Promise<import("../../../../features/project-editor").ProjectSaveResult>;
     };
     favorites: import("../../../../features/project-favorite/model/hooks/use-project-favorites").UseProjectFavoritesResult;
     filters: {
@@ -131,7 +138,7 @@ export declare function useProjectsPage(): {
         deleteProject: (id: Project["id"]) => Promise<void>;
         archiveProjects: (ids: Project["id"][]) => Promise<void>;
         archiveProject: (id: Project["id"]) => Promise<void>;
-        restoreProject: (id: Project["id"]) => Promise<void>;
+        restoreProject: (id: Project["id"], version: Project["version"]) => Promise<void>;
     };
     selection: {
         selectedIdsSet: Set<string>;

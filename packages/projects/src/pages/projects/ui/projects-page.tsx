@@ -1,7 +1,7 @@
 import './projects-page.css';
 import {ProjectCard} from "../../../widgets/project-card";
 import {ProjectForm} from "../../../features/project-editor";
-import {Button} from "../../../shared/ui/Button";
+import { Button } from '@taskflow/ui';
 import {useProjectsPage} from "../model/hooks/use-projects-page";
 
 import { ProjectsFilters } from './projects-filters';
@@ -62,10 +62,12 @@ export const ProjectsPage = memo(
             {
               editor.editor !== null
               && <ProjectForm
-                  key={editor.editor.mode === 'edit' ? editor.editor.projectId : 'create'}
+                  key={editor.editor.mode === 'edit' ? editor.editor.project.id : 'create'}
                   initialValues={editor.initialFormValues}
                   submitLabel={editor.submitLabel}
                   isSubmitting={editor.isSubmitting}
+                  conflictProject={editor.conflictProject}
+                  onAcceptServerVersion={editor.acceptServerVersion}
                   saveError={editor.saveError}
                   onSubmit={editor.save}
                   onCancel={editor.close}/>

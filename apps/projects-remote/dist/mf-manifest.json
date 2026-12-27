@@ -1,0 +1,95 @@
+{
+  "id": "projects_remote",
+  "name": "projects_remote",
+  "metaData": {
+    "name": "projects_remote",
+    "type": "app",
+    "buildInfo": {
+      "buildVersion": "0.0.0",
+      "buildName": "projects-remote"
+    },
+    "remoteEntry": {
+      "name": "remoteEntry.js",
+      "path": "",
+      "type": "global"
+    },
+    "types": {
+      "path": "",
+      "name": "",
+      "zip": "@mf-types.zip",
+      "api": "@mf-types.d.ts"
+    },
+    "globalName": "projects_remote",
+    "pluginVersion": "2.9.7",
+    "publicPath": "auto"
+  },
+  "shared": [
+    {
+      "id": "projects_remote:react-dom",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "singleton": true,
+      "requiredVersion": "^19.3.1",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "689.js",
+            "70.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "fallback": "",
+      "shareScope": "default"
+    },
+    {
+      "id": "projects_remote:react",
+      "name": "react",
+      "version": "19.3.1",
+      "singleton": true,
+      "requiredVersion": "^19.3.1",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "466.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "fallback": "",
+      "shareScope": "default"
+    }
+  ],
+  "remotes": [],
+  "exposes": [
+    {
+      "id": "projects_remote:App",
+      "name": "App",
+      "assets": {
+        "js": {
+          "sync": [
+            "391.js",
+            "695.js",
+            "__federation_expose_App.js"
+          ],
+          "async": []
+        },
+        "css": {
+          "sync": [
+            "695.css"
+          ],
+          "async": []
+        }
+      },
+      "path": "./App"
+    }
+  ]
+}

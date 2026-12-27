@@ -1,0 +1,46 @@
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px solid color-mix(in srgb, var(--tf-color-text-secondary) 65%, var(--tf-color-border));
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-color-surface);
+  color: var(--tf-color-text-primary);
+  font: inherit;
+  line-height: 1.4;
+  transition: border-color 150ms, background-color 150ms;
+}
+
+.control::placeholder {
+  color: var(--tf-color-text-secondary);
+  opacity: 1;
+}
+
+.control:hover:enabled {
+  border-color: var(--tf-color-text-secondary);
+}
+
+.control:focus {
+  border-color: var(--tf-color-focus);
+  outline: 2px solid var(--tf-color-focus);
+  outline-offset: 2px;
+}
+
+.control:disabled {
+  background: var(--tf-color-background);
+  border-color: var(--tf-color-border);
+  color: var(--tf-color-text-secondary);
+  cursor: not-allowed;
+}
+
+.control[aria-invalid='true']:enabled {
+  border-color: var(--tf-color-error-text);
+  outline-color: var(--tf-color-error-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}

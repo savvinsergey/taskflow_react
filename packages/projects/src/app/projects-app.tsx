@@ -1,3 +1,4 @@
+import '@taskflow/ui/styles.css'
 import '../styles.css';
 
 import { useState, useEffect } from 'react';

@@ -21,10 +21,10 @@
   ],
   "references": [
     {
-      "path": "../../packages/projects/tsconfig.lib.json"
+      "path": "../../packages/projects"
     },
     {
-      "path": "../../packages/contracts/tsconfig.lib.json"
+      "path": "../../packages/contracts"
     }
   ]
 }

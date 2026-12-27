@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "contracts": "*",
+    "@taskflow/ui": "*",
     "@tanstack/react-virtual": "^3.15.1"
   }
 }

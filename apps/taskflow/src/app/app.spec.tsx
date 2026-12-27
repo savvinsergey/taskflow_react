@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { ProjectsApp } from '@taskflow/projects';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +41,13 @@ describe('ProjectsApp', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
+
+  const serverProject = {
+    ...projects[0],
+    name: 'Website redesign v2',
+    description: 'Изменения другого пользователя',
+    version: 2,
+  };
 
   it('перегруппировывает карточки при изменении ширины сетки', async () => {
     const { container } = renderProjectsApp();
@@ -542,5 +549,125 @@ describe('ProjectsApp', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Не удалось восстановить проект. Попробуйте ещё раз.');
+  });
+
+  describe('конфликт версий проекта', () => {
+    const draft = { name: 'My local changes', description: 'Мой текст' };
+    const button = (name: string) => screen.getByRole('button', { name });
+    const overwrite = 'Сохранить мои изменения';
+    const accept = 'Загрузить актуальные данные';
+
+    async function openConflict() {
+      const user = userEvent.setup();
+      const patches: unknown[] = [];
+      let current = projects[0];
+
+      server.use(
+        http.get('/api/projects', () => HttpResponse.json([current])),
+        http.patch<{ id: string }, typeof draft & { version: number }>(
+          '/api/projects/:id',
+          async ({ request, params }) => {
+            const body = await request.json();
+            patches.push(body);
+            if (params.id !== current.id) return new HttpResponse(null, { status: 404 });
+
+            if (body.version !== current.version) {
+              return HttpResponse.json({
+                code: 'PROJECT_VERSION_CONFLICT',
+                message: 'Проект был изменён другим пользователем',
+                currentProject: current,
+              }, { status: 409 });
+            }
+
+            current = { ...current, ...body, version: current.version + 1 };
+            return HttpResponse.json(current);
+          }
+        )
+      );
+
+      renderProjectsApp();
+      const heading = await screen.findByRole('heading', { name: current.name });
+      const card = heading.closest('article');
+      if (!card) throw new Error('Карточка проекта не найдена');
+      await user.click(within(card).getByRole('button', { name: 'Редактировать' }));
+
+      const name = screen.getByRole('textbox', { name: 'Название проекта' });
+      const description = screen.getByRole('textbox', { name: 'Описание' });
+      await user.clear(name);
+      await user.type(name, draft.name);
+      await user.clear(description);
+      await user.type(description, draft.description);
+
+      // Другой пользователь сохранил проект, пока форма была открыта.
+      current = serverProject;
+      await user.click(button('Сохранить'));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Обнаружены изменения');
+      await waitFor(() => expect(button(accept)).toBeEnabled());
+      expect(patches).toEqual([{ ...draft, version: 1 }]);
+
+      return {
+        user, name, description, patches,
+        updateOnServer(next: typeof current) {
+          current = next;
+        },
+      };
+    }
+
+    it('сохраняет пользовательский ввод при конфликте версий', async () => {
+      const { name, description } = await openConflict();
+      expect(name).toHaveValue(draft.name);
+      expect(description).toHaveValue(draft.description);
+      expect(screen.getByText(serverProject.name)).toBeVisible();
+      expect(screen.getByText(serverProject.description)).toBeVisible();
+      expect(button('Сохранить')).toBeDisabled();
+      expect(button(overwrite)).toBeEnabled();
+    });
+
+    it('принимает серверные поля без PATCH и сохраняет следующую правку с версией 2', async () => {
+      const { user, name, description, patches } = await openConflict();
+      await user.click(button(accept));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(name).toHaveValue(serverProject.name);
+      expect(description).toHaveValue(serverProject.description);
+      expect(patches).toHaveLength(1);
+
+      await user.type(name, ' new');
+      await user.click(button('Сохранить'));
+      const nextName = serverProject.name + ' new';
+      expect(await screen.findByRole('heading', { name: nextName })).toBeVisible();
+      expect(patches).toHaveLength(2);
+      expect(patches[1]).toEqual({
+        name: nextName, description: serverProject.description, version: 2,
+      });
+    });
+
+    it('по подтверждению отправляет локальные поля с серверной версией', async () => {
+      const { user, patches } = await openConflict();
+      await user.click(button(overwrite));
+      expect(await screen.findByRole('heading', { name: draft.name })).toBeVisible();
+      expect(patches).toHaveLength(2);
+      expect(patches[1]).toEqual({ ...draft, version: 2 });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Название проекта' })).not.toBeInTheDocument();
+    });
+
+    it('после повторного конфликта сохраняет ввод и ждёт подтверждения версии 3', async () => {
+      const { user, name, description, patches, updateOnServer } = await openConflict();
+      const next = { ...serverProject, name: 'Website redesign v3', version: 3 };
+      updateOnServer(next);
+      await user.click(button(overwrite));
+      expect(await screen.findByText(next.name)).toBeVisible();
+      expect(screen.getByText('v3')).toBeVisible();
+      expect(name).toHaveValue(draft.name);
+      expect(description).toHaveValue(draft.description);
+      await waitFor(() => expect(button(overwrite)).toBeEnabled());
+      expect(patches).toHaveLength(2);
+      expect(patches[1]).toEqual({ ...draft, version: 2 });
+
+      await user.click(button(overwrite));
+      expect(await screen.findByRole('heading', { name: draft.name })).toBeVisible();
+      expect(patches).toHaveLength(3);
+      expect(patches[2]).toEqual({ ...draft, version: 3 });
+    });
   });
 });

@@ -3,7 +3,7 @@ import './app.css';
 import {ProjectsPage} from "../pages/projects";
 import {PageLayout} from "../shared/ui/PageLayout";
 import {useEffect} from "react";
-import {Button} from "../shared/ui/Button";
+import { Button } from '@taskflow/ui';
 import {useAppSelector, useAppDispatch} from "./store/hooks";
 import {themeToggled} from "./store/settings-slice";
 import type { PageLayoutMode } from '../shared/ui/PageLayout';

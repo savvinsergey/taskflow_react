@@ -1,3 +1,4 @@
+import '@taskflow/ui/styles.css';
 import '../styles.css';
 import type { AppDependencies } from '../shared/config';
 import type { PageLayoutMode } from '../shared/ui/PageLayout';

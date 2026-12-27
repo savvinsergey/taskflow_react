@@ -48,7 +48,10 @@ export default defineConfig((_env, argv) => {
       rules: [
         {
           test: /\.css$/i,
-          type: 'css',
+          type: 'css/auto',
+          parser: {
+            namedExports: false,
+          },
           use: [
             {
               loader: 'postcss-loader',

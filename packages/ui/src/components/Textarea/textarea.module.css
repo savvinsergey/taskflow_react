@@ -1,0 +1,5 @@
+.textarea {
+  composes: control from '../../styles/modules/field-control.module.css';
+  min-height: 112px;
+  resize: vertical;
+}
