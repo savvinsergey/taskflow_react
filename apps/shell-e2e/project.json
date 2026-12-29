@@ -1,0 +1,11 @@
+{
+  "name": "shell-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/shell-e2e/src",
+  "implicitDependencies": [
+    "shell",
+    "analytics",
+    "projects-remote",
+    "api"
+  ]
+}

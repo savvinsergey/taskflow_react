@@ -26,7 +26,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-
+/apps/shell-e2e/.env.local
+/apps/shell-e2e/.auth/
+/apps/shell-e2e/test-results/
+/apps/shell-e2e/playwright-report/
+/playwright-report/
+/test-results/
 
 .nx/cache
 .nx/workspace-data
