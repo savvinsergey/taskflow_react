@@ -1,1 +1,0 @@
-{"version":3,"file":"card.d.ts","sourceRoot":"","sources":["../../../../src/shared/ui/Card/card.tsx"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,SAAS,EAAE,MAAM,OAAO,CAAC;AACvC,OAAO,YAAY,CAAC;AAEpB,UAAU,SAAS;IACjB,QAAQ,EAAE,SAAS,CAAC;CACrB;AAED,wBAAgB,IAAI,CAAC,EAAE,QAAQ,EAAE,EAAE,SAAS,+BAE3C"}

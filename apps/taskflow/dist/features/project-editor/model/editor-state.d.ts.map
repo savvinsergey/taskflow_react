@@ -1,1 +1,0 @@
-{"version":3,"file":"editor-state.d.ts","sourceRoot":"","sources":["../../../../src/features/project-editor/model/editor-state.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,MAAM,2BAA2B,CAAC;AAEzD,MAAM,MAAM,WAAW,GACnB;IAAE,IAAI,EAAE,QAAQ,CAAA;CAAE,GAClB;IAAE,IAAI,EAAE,MAAM,CAAC;IAAC,SAAS,EAAE,OAAO,CAAC,IAAI,CAAC,CAAA;CAAE,GAC1C,IAAI,CAAC"}

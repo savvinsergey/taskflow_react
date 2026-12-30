@@ -1,46 +1,45 @@
-# Angular specific
-/dist/
-/out-tsc/
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+out-tsc/
+out/
+.next/
+coverage/
+test-output/
+storybook-static/
+
+# Angular and temporary files
 /tmp/
-/coverage/
-/e2e/test-output/
-/.angular/
 .angular/
-
-# Node modules and dependency files
-/node_modules/
-
-# Environment files
-/.env
-.env.local
-
-# Angular CLI and build artefacts
 /.angular-cli.json
 /.ng/
 
-# TypeScript cache
+# TypeScript
 *.tsbuildinfo
+
+# Nx
+.nx/cache/
+.nx/workspace-data/
+.nx/migrate-runs/
+
+# Vite and Vitest
+.vitest/
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+
+# Playwright
+playwright-report/
+test-results/
+.auth/
+
+# Environment
+.env
+.env.*
+!.env.example
 
 # Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-/apps/shell-e2e/.env.local
-/apps/shell-e2e/.auth/
-/apps/shell-e2e/test-results/
-/apps/shell-e2e/playwright-report/
-/playwright-report/
-/test-results/
-
-.nx/cache
-.nx/workspace-data
-.nx/migrate-runs
-vite.config.*.timestamp*
-vitest.config.*.timestamp*
-.vitest
-
-# Next.js
-.next
-out
-test-output
