@@ -78,12 +78,70 @@
       }
     }
   ],
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "!{projectRoot}/dist/**/*",
+      "!{projectRoot}/out-tsc/**/*",
+      "!{projectRoot}/node_modules/**/*",
+      "!{projectRoot}/coverage/**/*",
+      "!{projectRoot}/test-output/**/*"
+    ],
+    "production": [
+      "default",
+      "!{projectRoot}/**/*.spec.ts",
+      "!{projectRoot}/**/*.spec.tsx",
+      "!{projectRoot}/**/*.test.ts",
+      "!{projectRoot}/**/*.test.tsx",
+      "!{projectRoot}/**/*.stories.tsx"
+    ]
+  },
   "targetDefaults": {
     "test": {
       "dependsOn": [
         "^build"
       ]
-    }
+    },
+    "typecheck": [
+      {
+        "filter": {
+          "projects": [
+            "shell",
+            "analytics",
+            "projects-remote",
+            "shell-e2e",
+            "taskflow-next"
+          ]
+        },
+        "executor": "nx:run-commands",
+        "cache": true,
+        "options": {
+          "command": "tsc --noEmit -p {projectRoot}/tsconfig.json"
+        },
+        "dependsOn": [
+          "^typecheck"
+        ]
+      }
+    ],
+    "build": [
+      {
+        "filter": {
+          "projects": [
+            "shell",
+            "analytics",
+            "projects-remote"
+          ]
+        },
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ]
+      }
+    ]
   },
   "generators": {
     "@nx/react": {

@@ -8,5 +8,10 @@
   "include": [
     "src/**/*.ts",
     "playwright.config.ts"
+  ],
+  "references": [
+    {
+      "path": "../../packages/contracts"
+    }
   ]
 }

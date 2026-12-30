@@ -3,7 +3,10 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "sourceRoot": "apps/taskflow-next/src"
+    "sourceRoot": "apps/taskflow-next/src",
+    "targets": {
+      "typecheck": {}
+    }
   },
   "dependencies": {
     "next": "~16.4.1",
