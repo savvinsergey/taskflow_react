@@ -11,9 +11,15 @@ import {
 import {PathParams} from "msw";
 import type { Project } from 'contracts';
 
+async function simulateNetworkDelay(): Promise<void> {
+  if (import.meta.env.MODE !== 'test') {
+    await delay(700);
+  }
+}
+
 export const handlers = [
   http.get('/api/projects', async ({ request }) => {
-    await delay(700);
+    await simulateNetworkDelay();
 
     const url = new URL(request.url);
     const search = (
@@ -28,7 +34,7 @@ export const handlers = [
   }),
 
   http.post<PathParams, Pick<Project, "name" | "description">>('/api/projects', async ({ request }) => {
-    await delay(700);
+    await simulateNetworkDelay();
 
     const requestBody = await request.json();
     let { name, description } = requestBody;
@@ -84,7 +90,7 @@ export const handlers = [
   }),
 
   http.patch<{ id: string }, Partial<ProjectChanges>>('/api/projects/:id', async ({ request, params }) => {
-    await delay(700);
+    await simulateNetworkDelay();
 
     const body = await request.json();
     const changes: ProjectChanges = {};
@@ -135,7 +141,7 @@ export const handlers = [
   }),
 
   http.delete<{ id: string }>('/api/projects/:id', async ({ params }) => {
-    await delay(700);
+    await simulateNetworkDelay();
 
     const { id } = params;
 
@@ -152,7 +158,7 @@ export const handlers = [
   }),
 
   http.post<PathParams, { ids: Project['id'][] } >('/api/projects/bulk-archive', async ({ request }) => {
-    await delay(700);
+    await simulateNetworkDelay();
 
     const { ids } = await request.json();
 

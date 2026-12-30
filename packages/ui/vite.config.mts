@@ -1,4 +1,5 @@
 
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 export default defineConfig(() => ({
@@ -10,6 +11,7 @@ export default defineConfig(() => ({
     //  plugins: [],
     // },
     test: {
+        fsModuleCachePath: resolve(import.meta.dirname, '../../node_modules/.vitest-cache-ui'),
         'name': 'ui',
         'watch': false,
         'globals': true,

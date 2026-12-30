@@ -1,4 +1,5 @@
 /// <reference types='vitest' />
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -35,6 +36,7 @@ export default defineConfig(() => ({
     },
   },
   test: {
+    fsModuleCachePath: resolve(import.meta.dirname, '../../node_modules/.vitest-cache-taskflow'),
     name: 'taskflow',
     watch: false,
     globals: true,

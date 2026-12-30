@@ -2,13 +2,15 @@ const path = require('node:path');
 const { readFileSync } = require('node:fs');
 const dotenv = require('dotenv');
 
-const loaded = dotenv.config({
-  path: path.join(__dirname, '.env.test'),
-  override: true,
-});
+if (process.env.CI !== 'true') {
+  const loaded = dotenv.config({
+    path: path.join(__dirname, '.env.test'),
+    override: true,
+  });
 
-if (loaded.error) {
-  throw loaded.error;
+  if (loaded.error) {
+    throw loaded.error;
+  }
 }
 
 const databaseUrl = process.env.DATABASE_URL;
