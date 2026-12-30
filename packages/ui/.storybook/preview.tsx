@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-import '@taskflow/ui/styles.css';
+import '../src/styles/index.css';
 
 export default {
   parameters: { layout: 'fullscreen' },
