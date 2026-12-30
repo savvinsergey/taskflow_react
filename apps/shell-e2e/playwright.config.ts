@@ -29,6 +29,39 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
+  webServer: process.env.CI
+    ? [
+      {
+        command: 'npx nx serve api',
+        cwd: path.resolve(__dirname, '../..'),
+        url: 'http://localhost:3001/api',
+        timeout: 120_000,
+        reuseExistingServer: false,
+      },
+      {
+        command: 'npx nx serve shell',
+        cwd: path.resolve(__dirname, '../..'),
+        url: 'http://localhost:8100',
+        timeout: 120_000,
+        reuseExistingServer: false,
+      },
+      {
+        command: 'npx nx serve analytics',
+        cwd: path.resolve(__dirname, '../..'),
+        url: 'http://localhost:8101',
+        timeout: 120_000,
+        reuseExistingServer: false,
+      },
+      {
+        command: 'npx nx serve projects-remote',
+        cwd: path.resolve(__dirname, '../..'),
+        url: 'http://localhost:8102',
+        timeout: 120_000,
+        reuseExistingServer: false,
+      },
+    ]
+    : undefined,
+
   projects: [
     {
       name: 'setup',
